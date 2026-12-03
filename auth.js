@@ -12,6 +12,9 @@
     
   ];
 
+  // Имя бота для регистрации и поддержки (без @)
+  var REGISTRATION_BOT = "madrasah_support_bot";
+
   var ALLOWED_IDS = ALLOWED_IDS_TEXT
     .split(/[\s,;]+/)
     .map(function (id) { return id.trim(); })
@@ -20,6 +23,7 @@
   var TRIAL_KEY = "madrasah_trial_start_v1";
   var TRIAL_MS = 24 * 60 * 60 * 1000;
   var currentNumericUid = "";
+  var trialTimerInterval = null;
 
   function getTgUserId() {
     try {
@@ -81,14 +85,147 @@
       var start = Number(localStorage.getItem(TRIAL_KEY) || "0");
       if (!start) {
         start = now;
-        localStorage.setItem(TRIAL_KEY, String(start));
+        try { localStorage.setItem(TRIAL_KEY, String(start)); } catch (e) {}
       }
-      if (now - start <= TRIAL_MS) {
-        return { allowed: true, mode: "trial", uid: uid || "Гость" };
+      var remainingMs = TRIAL_MS - (now - start);
+      if (remainingMs > 0) {
+        return { allowed: true, mode: "trial", uid: uid || "Гость", trialStart: start };
       }
       return { allowed: false, mode: "expired", uid: uid || "Не определён" };
     }
     return { allowed: true, mode: "guest", uid: uid || "—" };
+  }
+
+  function formatRemainingTime(ms) {
+    var totalSeconds = Math.max(0, Math.floor(ms / 1000));
+    var hours = Math.floor(totalSeconds / 3600);
+    var minutes = Math.floor((totalSeconds % 3600) / 60);
+    var seconds = totalSeconds % 60;
+    var hh = hours < 10 ? "0" + hours : String(hours);
+    var mm = minutes < 10 ? "0" + minutes : String(minutes);
+    var ss = seconds < 10 ? "0" + seconds : String(seconds);
+    return hh + ":" + mm + ":" + ss;
+  }
+
+  function buildRegistrationUrl(uid) {
+    var cleanBot = REGISTRATION_BOT.replace(/^@/, "");
+    var cleanUid = String(uid || currentNumericUid || "").trim();
+    var msgText = /^\d+$/.test(cleanUid)
+      ? ("Ассаляму алейкум! Прошу открыть доступ к библиотеке. Мой ID: " + cleanUid)
+      : "Ассаляму алейкум! Прошу открыть доступ к библиотеке.";
+    return "https://t.me/" + cleanBot + "?text=" + encodeURIComponent(msgText);
+  }
+
+  function openRegistrationBot(uid) {
+    var cleanUid = String(uid || currentNumericUid || "").trim();
+    var tgUrl = buildRegistrationUrl(cleanUid);
+    if (/^\d+$/.test(cleanUid)) {
+      copyTextToClipboard(cleanUid);
+    }
+    if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === "function") {
+      window.Telegram.WebApp.openTelegramLink(tgUrl);
+    } else {
+      window.open(tgUrl, "_blank", "noopener");
+    }
+  }
+
+  function removeRegistrationBanner() {
+    var existing = document.getElementById("madrasahRegBanner");
+    if (existing && existing.parentNode) {
+      existing.parentNode.removeChild(existing);
+    }
+  }
+
+  function renderRegistrationBanner(uid, isExpired) {
+    var idBar = document.querySelector(".id-bar");
+    if (!idBar || !idBar.parentNode) return;
+
+    var hasNumericId = uid && /^\d+$/.test(String(uid));
+    var banner = document.getElementById("madrasahRegBanner");
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "madrasahRegBanner";
+      idBar.parentNode.insertBefore(banner, idBar.nextSibling);
+    }
+
+    var stateKey = (isExpired ? "expired:" : "trial:") + String(uid);
+    if (banner.dataset.stateKey === stateKey) return;
+    banner.dataset.stateKey = stateKey;
+
+    if (isExpired) {
+      banner.style.cssText =
+        "background:linear-gradient(145deg,#E5ECE6 0%,#DCE5DD 100%);" +
+        "border:1.5px solid #1F523F;border-radius:16px;padding:15px 16px;" +
+        "margin-bottom:14px;color:#1A281F;box-shadow:0 4px 14px rgba(14,22,17,0.14);" +
+        "font-family:inherit;";
+
+      banner.innerHTML =
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
+        '<span style="font-size:19px;">⏳</span>' +
+        '<strong style="font-size:15px;color:#1F523F;">Пробный период (24 ч) завершён</strong>' +
+        '</div>' +
+        '<p style="margin:0 0 12px;font-size:13.5px;line-height:1.45;color:#2E4034;">' +
+        'Чтобы открыть постоянный доступ ко всем 11 разделам, аудиоматериалам и тестам, отправьте заявку в бот.' +
+        (hasNumericId ? ' Сообщение с вашим ID (<strong>' + uid + '</strong>) подставится автоматически.' : '') +
+        '</p>' +
+        '<button type="button" id="bannerRegBtn" style="' +
+        'width:100%;background:#1F523F;color:#FFFFFF;border:none;border-radius:12px;' +
+        'padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer;' +
+        'display:flex;align-items:center;justify-content:center;gap:8px;' +
+        'box-shadow:0 3px 10px rgba(31,82,63,0.28);">' +
+        '📝 Перейти к регистрации' +
+        '</button>';
+    } else {
+      banner.style.cssText =
+        "display:flex;align-items:center;justify-content:space-between;gap:12px;" +
+        "background:#E5ECE6;border:1px solid #8FA695;border-radius:14px;" +
+        "padding:10px 13px;margin-bottom:14px;color:#1A281F;" +
+        "box-shadow:0 2px 8px rgba(14,22,17,0.08);font-family:inherit;";
+
+      banner.innerHTML =
+        '<div style="min-width:0;flex:1;">' +
+        '<div style="font-size:13px;font-weight:700;color:#1F523F;margin-bottom:2px;">Открыт пробный доступ</div>' +
+        '<div style="font-size:12px;line-height:1.35;color:#435749;">Подайте заявку для постоянного доступа ко всем разделам</div>' +
+        '</div>' +
+        '<button type="button" id="bannerRegBtn" style="' +
+        'flex-shrink:0;background:#1F523F;color:#FFFFFF;border:none;border-radius:11px;' +
+        'padding:9px 13px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;' +
+        'box-shadow:0 2px 6px rgba(31,82,63,0.24);">' +
+        '📝 Регистрация' +
+        '</button>';
+    }
+
+    var regBtn = document.getElementById("bannerRegBtn");
+    if (regBtn) {
+      regBtn.addEventListener("click", function () {
+        openRegistrationBot(uid);
+      });
+    }
+  }
+
+  function startTrialCountdown(statusBadgeEl, trialStart, uid) {
+    if (!statusBadgeEl) return;
+    if (trialTimerInterval) {
+      clearInterval(trialTimerInterval);
+      trialTimerInterval = null;
+    }
+
+    renderRegistrationBanner(uid, false);
+
+    function tick() {
+      var left = TRIAL_MS - (Date.now() - trialStart);
+      if (left <= 0) {
+        clearInterval(trialTimerInterval);
+        trialTimerInterval = null;
+        statusBadgeEl.textContent = "Пробный период завершён";
+        renderRegistrationBanner(uid, true);
+        return;
+      }
+      statusBadgeEl.textContent = "Пробный: " + formatRemainingTime(left);
+    }
+
+    tick();
+    trialTimerInterval = setInterval(tick, 1000);
   }
 
   function copyTextToClipboard(text) {
@@ -160,16 +297,25 @@
       }
     }
     if (statusBadgeEl) {
+      if (access.mode !== "trial" && trialTimerInterval) {
+        clearInterval(trialTimerInterval);
+        trialTimerInterval = null;
+      }
+
       if (access.mode === "admin") {
         statusBadgeEl.textContent = "Режим администратора";
+        removeRegistrationBanner();
       } else if (access.mode === "full") {
         statusBadgeEl.textContent = "Полный доступ";
+        removeRegistrationBanner();
       } else if (access.mode === "trial") {
-        statusBadgeEl.textContent = "Пробный доступ (24 ч)";
+        startTrialCountdown(statusBadgeEl, access.trialStart, access.uid);
       } else if (access.mode === "expired") {
         statusBadgeEl.textContent = "Доступ ограничен";
+        renderRegistrationBanner(access.uid, true);
       } else {
         statusBadgeEl.textContent = "Ознакомительный режим";
+        removeRegistrationBanner();
       }
     }
   }
@@ -271,17 +417,40 @@
   }
 
   function renderExpiredScreen(uid) {
+    var hasNumericId = uid && /^\d+$/.test(String(uid));
     document.body.innerHTML =
-      '<div style="max-width:480px;margin:40px auto;padding:24px;background:#E5ECE6;color:#1A281F;border-radius:16px;border:1px solid #8FA695;text-align:center;font-family:sans-serif;">' +
-      '<h2 style="margin-top:0;color:#1F523F;">Пробный период завершён</h2>' +
-      '<p>Ваш ID: <strong id="expiredUidCopy" style="cursor:pointer;text-decoration:underline;">' + uid + '</strong></p>' +
-      '<p style="font-size:14px;color:#435749;">Нажмите на ID, чтобы скопировать его, и отправьте в поддержку бота для получения постоянного доступа.</p>' +
+      '<div style="max-width:460px;margin:28px auto;padding:24px 20px;background:#E5ECE6;color:#1A281F;border-radius:18px;border:1.5px solid #8FA695;box-shadow:0 8px 24px rgba(14,22,17,0.18);text-align:center;font-family:sans-serif;">' +
+      '<div style="width:56px;height:56px;margin:0 auto 12px;border-radius:16px;background:#DCE5DD;border:1px solid #8FA695;display:flex;align-items:center;justify-content:center;font-size:28px;">⏳</div>' +
+      '<h2 style="margin:0 0 8px;font-size:20px;color:#1F523F;">Пробный период завершён</h2>' +
+      '<p style="margin:0 0 16px;font-size:14px;line-height:1.5;color:#435749;">Для получения постоянного доступа ко всем 11 разделам библиотеки, аудиозаписям и тестам отправьте заявку в бот.</p>' +
+      '<div id="expiredUidBox" style="background:#DCE5DD;border:1px solid #8FA695;border-radius:12px;padding:11px 14px;margin-bottom:16px;cursor:pointer;">' +
+      '<div style="font-size:12px;color:#435749;margin-bottom:2px;">Ваш идентификатор (нажмите, чтобы скопировать):</div>' +
+      '<div id="expiredUidCopy" style="font-size:17px;font-weight:700;color:#1A281F;">' + uid + (hasNumericId ? ' 📋' : '') + '</div>' +
+      '</div>' +
+      '<button type="button" id="expiredRegBtn" style="width:100%;background:#1F523F;color:#FFFFFF;border:none;border-radius:13px;padding:13px 18px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(31,82,63,0.3);margin-bottom:10px;">' +
+      '📝 Перейти к регистрации' +
+      '</button>' +
+      '<a href="../index.html' + (hasNumericId ? '?uid=' + encodeURIComponent(uid) : '') + '" style="display:inline-block;margin-top:4px;font-size:13px;color:#1F523F;font-weight:600;text-decoration:underline;">' +
+      '← Вернуться на главную' +
+      '</a>' +
       '</div>';
+
+    var copyBox = document.getElementById("expiredUidBox");
     var copyEl = document.getElementById("expiredUidCopy");
-    if (copyEl && /^\d+$/.test(String(uid))) {
-      copyEl.addEventListener("click", function () {
+    if (copyBox && copyEl && hasNumericId) {
+      copyBox.addEventListener("click", function () {
         copyTextToClipboard(String(uid));
-        copyEl.textContent = uid + " (скопировано)";
+        copyEl.textContent = "✓ Скопировано: " + uid;
+        setTimeout(function () {
+          copyEl.textContent = uid + " 📋";
+        }, 1800);
+      });
+    }
+
+    var regBtn = document.getElementById("expiredRegBtn");
+    if (regBtn) {
+      regBtn.addEventListener("click", function () {
+        openRegistrationBot(uid);
       });
     }
   }
