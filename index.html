@@ -6,7 +6,7 @@
   <title>Исламская библиотека знаний</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="style.css?v=20261204" />
-  <script src="auth.js?v=20261204"></script>
+  <script src="auth.js?v=20261206"></script>
   <style>
     .id-bar {
       display: flex;
@@ -20,6 +20,12 @@
       font-size: 13.5px;
       font-weight: 600;
       color: #1A281F;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .id-bar:active {
+      background: #D7E5DC;
+      transform: scale(0.99);
     }
 
     .id-status {
@@ -362,25 +368,6 @@
     const SUPPORT_USERNAME = "madrasah_support_bot";
 
     document.addEventListener("DOMContentLoaded", function () {
-      const params = new URLSearchParams(window.location.search);
-      let uid = params.get("uid");
-      if (!uid && window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
-        uid = String(window.Telegram.WebApp.initDataUnsafe.user.id);
-      }
-      if (!uid) {
-        uid = localStorage.getItem("madrasah_uid") || "";
-      }
-      if (uid) {
-        localStorage.setItem("madrasah_uid", uid);
-        document.getElementById("userIdDisplay").textContent = "Ваш ID: " + uid;
-        document.querySelectorAll(".course-card").forEach(function (link) {
-          const base = link.getAttribute("href").split("?")[0];
-          link.setAttribute("href", base + "?uid=" + encodeURIComponent(uid));
-        });
-      } else {
-        document.getElementById("userIdDisplay").textContent = "Ваш ID: гостевой режим";
-      }
-
       const supportBtn = document.getElementById("supportLinkBtn");
       if (supportBtn && SUPPORT_USERNAME) {
         const cleanUser = SUPPORT_USERNAME.replace(/^@/, "");
@@ -392,11 +379,6 @@
             window.Telegram.WebApp.openTelegramLink(tgUrl);
           }
         });
-      }
-
-      const statusEl = document.getElementById("accessStatusDisplay");
-      if (statusEl && statusEl.textContent === "Проверка доступа") {
-        statusEl.textContent = uid ? "Доступ активен" : "Пробный режим";
       }
     });
   </script>

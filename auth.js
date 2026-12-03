@@ -19,22 +19,36 @@
 
   var TRIAL_KEY = "madrasah_trial_start_v1";
   var TRIAL_MS = 24 * 60 * 60 * 1000;
+  var currentNumericUid = "";
 
   function getTgUserId() {
     try {
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
-        return String(window.Telegram.WebApp.initDataUnsafe.user.id);
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.initDataUnsafe) {
+        if (tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
+          return String(tg.initDataUnsafe.user.id);
+        }
+        if (tg.initDataUnsafe.start_param && /^\d+$/.test(String(tg.initDataUnsafe.start_param).trim())) {
+          return String(tg.initDataUnsafe.start_param).trim();
+        }
       }
     } catch (e) {}
+
     try {
       var params = new URLSearchParams(window.location.search);
-      var uid = params.get("uid");
-      if (uid) return String(uid).trim();
+      var uid = params.get("uid") || params.get("tgWebAppStartParam");
+      if (uid && /^\d+$/.test(String(uid).trim())) {
+        return String(uid).trim();
+      }
     } catch (e) {}
+
     try {
       var saved = localStorage.getItem("madrasah_uid");
-      if (saved) return String(saved).trim();
+      if (saved && /^\d+$/.test(String(saved).trim())) {
+        return String(saved).trim();
+      }
     } catch (e) {}
+
     return "";
   }
 
@@ -53,6 +67,7 @@
   function checkAccess() {
     var uid = getTgUserId();
     if (uid) {
+      currentNumericUid = uid;
       try { localStorage.setItem("madrasah_uid", uid); } catch (e) {}
     }
     if (isAdmin(uid)) {
@@ -76,6 +91,50 @@
     return { allowed: true, mode: "guest", uid: uid || "—" };
   }
 
+  function copyTextToClipboard(text) {
+    if (!text) return;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(text).catch(function () {
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch (e) {}
+  }
+
+  function bindCopyHandler(idTextEl) {
+    if (!idTextEl || idTextEl.dataset.copyBound === "1") return;
+    idTextEl.dataset.copyBound = "1";
+    var clickTarget = idTextEl.closest(".id-bar") || idTextEl;
+    clickTarget.style.cursor = "pointer";
+    clickTarget.title = "Нажмите, чтобы скопировать ваш ID";
+
+    var resetTimer = null;
+    clickTarget.addEventListener("click", function () {
+      if (!currentNumericUid) return;
+      copyTextToClipboard(currentNumericUid);
+      idTextEl.textContent = "✓ ID скопирован: " + currentNumericUid;
+      if (resetTimer) clearTimeout(resetTimer);
+      resetTimer = setTimeout(function () {
+        idTextEl.textContent = "Ваш ID: " + currentNumericUid + " 📋";
+      }, 1800);
+    });
+  }
+
   function appendUidToLinks(uid) {
     if (!uid || uid === "—" || uid === "Гость") return;
     var links = document.querySelectorAll("a[href]");
@@ -93,7 +152,12 @@
     var idTextEl = document.getElementById("userIdDisplay");
     var statusBadgeEl = document.getElementById("userAccessBadge") || document.getElementById("accessStatusDisplay");
     if (idTextEl) {
-      idTextEl.textContent = "Ваш ID: " + access.uid;
+      if (/^\d+$/.test(String(access.uid))) {
+        idTextEl.textContent = "Ваш ID: " + access.uid + " 📋";
+        bindCopyHandler(idTextEl);
+      } else {
+        idTextEl.textContent = "Ваш ID: " + access.uid;
+      }
     }
     if (statusBadgeEl) {
       if (access.mode === "admin") {
@@ -110,10 +174,13 @@
     }
   }
 
-  function enableContentProtection(uid) {
-    if (isAdmin(uid)) return;
+  var protectionEnabled = false;
 
-    var label = uid && uid !== "—" ? ("ID: " + uid) : "MADRASAH";
+  function enableContentProtection(uid) {
+    if (isAdmin(uid) || protectionEnabled) return;
+    protectionEnabled = true;
+
+    var label = uid && uid !== "—" && uid !== "Гость" ? ("ID: " + uid) : "MADRASAH";
 
     // 1. Запрет выделения текста и печати
     var style = document.createElement("style");
@@ -133,10 +200,11 @@
       '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="140">' +
       '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" ' +
       'transform="rotate(-24 110 70)" fill="#1A281F" fill-opacity="0.065" ' +
-      'font-family="sans-serif" font-size="15" font-weight="700">' +
+      'font-family="sans-serif" font-size="15" font-weight="700" id="wmTextNode">' +
       label +
       "</text></svg>";
     var wmOverlay = document.createElement("div");
+    wmOverlay.id = "madrasahWmOverlay";
     wmOverlay.setAttribute("aria-hidden", "true");
     wmOverlay.style.cssText =
       "position:fixed;inset:0;pointer-events:none;z-index:9998;" +
@@ -187,23 +255,74 @@
     });
   }
 
+  function updateWatermark(uid) {
+    if (!uid || uid === "—" || uid === "Гость") return;
+    var wmOverlay = document.getElementById("madrasahWmOverlay");
+    if (!wmOverlay) return;
+    var label = "ID: " + uid;
+    var svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="140">' +
+      '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" ' +
+      'transform="rotate(-24 110 70)" fill="#1A281F" fill-opacity="0.065" ' +
+      'font-family="sans-serif" font-size="15" font-weight="700">' +
+      label +
+      "</text></svg>";
+    wmOverlay.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+  }
+
+  function renderExpiredScreen(uid) {
+    document.body.innerHTML =
+      '<div style="max-width:480px;margin:40px auto;padding:24px;background:#E5ECE6;color:#1A281F;border-radius:16px;border:1px solid #8FA695;text-align:center;font-family:sans-serif;">' +
+      '<h2 style="margin-top:0;color:#1F523F;">Пробный период завершён</h2>' +
+      '<p>Ваш ID: <strong id="expiredUidCopy" style="cursor:pointer;text-decoration:underline;">' + uid + '</strong></p>' +
+      '<p style="font-size:14px;color:#435749;">Нажмите на ID, чтобы скопировать его, и отправьте в поддержку бота для получения постоянного доступа.</p>' +
+      '</div>';
+    var copyEl = document.getElementById("expiredUidCopy");
+    if (copyEl && /^\d+$/.test(String(uid))) {
+      copyEl.addEventListener("click", function () {
+        copyTextToClipboard(String(uid));
+        copyEl.textContent = uid + " (скопировано)";
+      });
+    }
+  }
+
   window.protectCoursePage = function () {
     var access = checkAccess();
     appendUidToLinks(access.uid);
     if (!access.allowed) {
-      document.body.innerHTML =
-        '<div style="max-width:480px;margin:40px auto;padding:24px;background:#E5ECE6;color:#1A281F;border-radius:16px;border:1px solid #8FA695;text-align:center;font-family:sans-serif;">' +
-        '<h2 style="margin-top:0;color:#1F523F;">Пробный период завершён</h2>' +
-        '<p>Ваш ID: <strong>' + access.uid + '</strong></p>' +
-        '<p style="font-size:14px;color:#435749;">Для получения постоянного доступа ко всем разделам библиотеки обратитесь в поддержку бота.</p>' +
-        '</div>';
+      setTimeout(function () {
+        var retryAccess = checkAccess();
+        appendUidToLinks(retryAccess.uid);
+        if (!retryAccess.allowed) {
+          renderExpiredScreen(retryAccess.uid);
+        }
+      }, 350);
     }
   };
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function initAppAccess() {
+    try {
+      if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.ready === "function") {
+        window.Telegram.WebApp.ready();
+      }
+    } catch (e) {}
+
     var access = checkAccess();
     updateIdBar(access);
     appendUidToLinks(access.uid);
     enableContentProtection(access.uid);
-  });
+
+    setTimeout(function () {
+      var retryAccess = checkAccess();
+      updateIdBar(retryAccess);
+      appendUidToLinks(retryAccess.uid);
+      updateWatermark(retryAccess.uid);
+    }, 300);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAppAccess);
+  } else {
+    initAppAccess();
+  }
 })();
