@@ -476,7 +476,7 @@
         '<div style="font-size:36px;margin-bottom:10px;">📱</div>' +
         '<h2 style="margin:0 0 8px;color:#1F523F;">Доступно только в Telegram</h2>' +
         '<p style="margin:0 0 18px;font-size:14px;color:#435749;">Пожалуйста, откройте библиотеку через официального бота в приложении Telegram.</p>' +
-        '<a href="https://t.me' + REGISTRATION_BOT + '" style="display:inline-block;background:#1F523F;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:700;">Открыть в Telegram</a>' +
+        '<a href="https://' + 't.me/' + 'sira_exam_bot' + '" style="display:inline-block;background:#1F523F;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:700;">Открыть в Telegram</a>' +
         '</div>';
       return;
     }
