@@ -21,8 +21,8 @@
     .map(function (id) { return id.trim(); })
     .filter(function (id) { return id.length > 0; });
 
-  var TRIAL_KEY = "madrasah_trial_start_v1";
-  var TRIAL_MS = 24 * 60 * 60 * 1000;
+  var TRIAL_KEY = "madrasah_trial_start_v2";
+  var TRIAL_MS = 72 * 60 * 60 * 1000;
   var currentNumericUid = "";
   var trialTimerInterval = null;
 
@@ -163,7 +163,7 @@
       banner.innerHTML =
         '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
         '<span style="font-size:19px;">⏳</span>' +
-        '<strong style="font-size:15px;color:#1F523F;">Пробный период (24 ч) завершён</strong>' +
+        '<strong style="font-size:15px;color:#1F523F;">Пробный период (72 ч) завершён</strong>' +
         '</div>' +
         '<p style="margin:0 0 12px;font-size:13.5px;line-height:1.45;color:#2E4034;">' +
         'Чтобы открыть постоянный доступ ко всем 11 разделам, аудиоматериалам и тестам, отправьте заявку в бот.' +
