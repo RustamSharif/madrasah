@@ -40,14 +40,6 @@
     } catch (e) {}
 
     try {
-      var params = new URLSearchParams(window.location.search);
-      var uid = params.get("uid") || params.get("tgWebAppStartParam");
-      if (uid && /^\d+$/.test(String(uid).trim())) {
-        return String(uid).trim();
-      }
-    } catch (e) {}
-
-    try {
       var saved = localStorage.getItem("madrasah_uid");
       if (saved && /^\d+$/.test(String(saved).trim())) {
         return String(saved).trim();
@@ -94,7 +86,7 @@
       }
       return { allowed: false, mode: "expired", uid: uid || "Не определён" };
     }
-    return { allowed: true, mode: "guest", uid: uid || "—" };
+    return { allowed: false, mode: "outside", uid: "—" };
   }
 
   function formatRemainingTime(ms) {
@@ -478,6 +470,17 @@
     } catch (e) {}
 
     var access = checkAccess();
+        if (access.mode === "outside") {
+      document.body.innerHTML =
+        '<div style="max-width:420px;margin:40px auto;padding:24px;background:#E5ECE6;color:#1A281F;border-radius:18px;border:1.5px solid #8FA695;text-align:center;font-family:sans-serif;">' +
+        '<div style="font-size:36px;margin-bottom:10px;">📱</div>' +
+        '<h2 style="margin:0 0 8px;color:#1F523F;">Доступно только в Telegram</h2>' +
+        '<p style="margin:0 0 18px;font-size:14px;color:#435749;">Пожалуйста, откройте библиотеку через официального бота в приложении Telegram.</p>' +
+        '<a href="https://t.me' + REGISTRATION_BOT + '" style="display:inline-block;background:#1F523F;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:700;">Открыть в Telegram</a>' +
+        '</div>';
+      return;
+    }
+
     updateIdBar(access);
     appendUidToLinks(access.uid);
     enableContentProtection(access.uid);
