@@ -374,7 +374,7 @@
     document.head.appendChild(style);
   }
 
-    function triggerPrint(targetContainer) {
+      function triggerPrint(targetContainer) {
     var oldAreas = document.querySelectorAll(".madrasah-print-area");
     for (var i = 0; i < oldAreas.length; i++) {
       oldAreas[i].classList.remove("madrasah-print-area");
@@ -389,7 +389,7 @@
       return;
     }
 
-    // На телефоне собираем чистую HTML-страницу шпаргалки без кнопок интерфейса
+    // Очищаем шпаргалку от кнопок интерфейса
     var clone = container.cloneNode(true);
     var garbage = clone.querySelectorAll("button, .btn, .no-print, .top-nav, #madrasahWmOverlay");
     for (var g = 0; g < garbage.length; g++) {
@@ -398,7 +398,7 @@
 
     var titleEl = clone.querySelector("h1, h2, h3, .chapter-title");
     var rawTitle = titleEl ? titleEl.textContent.trim() : "Шпаргалка_Madrasah";
-    var safeFileName = rawTitle.replace(/[^a-zA-Zа-яА-ЯёЁ0-9_\- ]/g, "").trim().replace(/\s+/g, "_").slice(0, 45) || "Shpargalka";
+    var safeFileName = rawTitle.replace(/[^a-zA-Zа-яА-ЯёЁ0-9_\- ]/g, "").trim().replace(/\s+/g, "_").slice(0, 40) || "Shpargalka";
 
     var docHtml =
       '<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8">' +
@@ -409,29 +409,36 @@
       'h1, h2, h3 { color: #1F523F; margin-top: 18px; }' +
       'table { width: 100%; border-collapse: collapse; margin: 12px 0; }' +
       'th, td { border: 1px solid #999; padding: 8px; text-align: left; }' +
-      'ul, ol { padding-left: 20px; }' +
-      'li { margin-bottom: 6px; }' +
-      '.print-bar { background: #E5ECE6; border: 1px solid #8FA695; padding: 12px; border-radius: 10px; margin-bottom: 20px; text-align: center; }' +
-      '.print-bar button { background: #1F523F; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }' +
-      '@media print { .print-bar { display: none !important; } }' +
+      'ul, ol { padding-left: 20px; } li { margin-bottom: 6px; }' +
       '</style></head><body>' +
-      '<div class="print-bar"><button onclick="window.print()">🖨️ Отправить на печать / Сохранить в PDF</button></div>' +
       clone.innerHTML +
       '</body></html>';
 
+    // 1. Пробуем открыть системное меню "Поделиться" с готовым HTML-файлом (работает офлайн)
     try {
-      var blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url;
-      a.download = safeFileName + ".html";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
-    } catch (e) {
-      window.print();
+      var file = new File([docHtml], safeFileName + ".html", { type: "text/html" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({
+          files: [file],
+          title: rawTitle
+        }).catch(function () {});
+        return;
+      }
+    } catch (e) {}
+
+    // 2. Если система не разрешает передавать файлы — передаём чистый текст шпаргалки в меню "Поделиться" (там тоже есть кнопка "Печать")
+    var cleanText = rawTitle + "\n\n" + clone.innerText.trim();
+    if (navigator.share) {
+      navigator.share({
+        title: rawTitle,
+        text: cleanText
+      }).catch(function () {});
+      return;
     }
+
+    // 3. Запасной вариант — копируем в буфер обмена
+    copyTextToClipboard(cleanText);
+    alert("Текст шпаргалки скопирован! Вставьте его в заметки или любой документ для печати.");
   }
   
   // Универсальная плавающая кнопка печати для всех шпаргалок во всех курсах
