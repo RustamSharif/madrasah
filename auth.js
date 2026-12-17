@@ -373,13 +373,14 @@
     }
     document.head.appendChild(style);
   }
-
-       function triggerCopyCheatSheet(targetContainer) {
+      function triggerCopyCheatSheet(targetContainer) {
     var container = targetContainer || document.body;
 
-    // Клонируем блок и убираем лишние кнопки интерфейса
+    // Клонируем блок и вырезаем всё лишнее (шапку курса, статистику, навигацию, кнопки)
     var clone = container.cloneNode(true);
-    var garbage = clone.querySelectorAll("button, .btn, .no-print, .top-nav, #madrasahWmOverlay");
+    var garbage = clone.querySelectorAll(
+      "button, .btn, .no-print, .top-nav, .top-bar, .topbar, .header, .hero, .hero-banner, .course-header, .stats-bar, .hero-stats, .id-bar, #madrasahRegBanner, #madrasahWmOverlay"
+    );
     for (var g = 0; g < garbage.length; g++) {
       if (garbage[g].parentNode) garbage[g].parentNode.removeChild(garbage[g]);
     }
@@ -388,14 +389,15 @@
     var rawTitle = titleEl ? titleEl.textContent.trim() : "";
     var bodyText = clone.innerText.trim();
 
-    // Убираем дублирование заголовка, если он уже есть в начале текста
     var cleanText = (rawTitle && bodyText.indexOf(rawTitle) !== 0)
       ? (rawTitle + "\n\n" + bodyText)
       : bodyText;
 
+    // Убираем лишние пустые строки подряд
+    cleanText = cleanText.replace(/\n{3,}/g, "\n\n");
+
     copyTextToClipboard(cleanText);
 
-    // Показываем подтверждение прямо на кнопке
     var floatBtn = document.getElementById("madrasahFloatingPrintBtn");
     if (floatBtn) {
       floatBtn.innerHTML = "✓ Скопировано!";
@@ -428,7 +430,7 @@
         "align-items: center; gap: 6px; transition: background 0.2s;";
 
       floatBtn.addEventListener("click", function () {
-        // 1. Если открыто модальное окно — копируем его содержимое
+        // 1. Если открыто всплывающее модальное окно — копируем только его
         var modals = document.querySelectorAll(".modal-card, .modal-box");
         for (var m = 0; m < modals.length; m++) {
           if (modals[m].offsetParent !== null) {
@@ -437,15 +439,15 @@
           }
         }
 
-        // 2. Если это встроенная шпаргалка — копируем карточку урока
-        var cards = document.querySelectorAll(".card, .sheet-card, .panel, .cheat-card, .container");
+        // 2. Если шпаргалка открыта прямо на странице — ищем конкретную карточку шпаргалки (без общего .container)
+        var cards = document.querySelectorAll(".cheat-content, .sheet-body, .sheet-card, .cheat-card, .card, .panel");
         var bestCard = null;
         for (var i = 0; i < cards.length; i++) {
-          if (cards[i].offsetParent !== null && cards[i].textContent.length > 200) {
+          if (cards[i].offsetParent !== null && cards[i].textContent.trim().length > 150) {
             bestCard = cards[i];
           }
         }
-        triggerCopyCheatSheet(bestCard || document.body);
+        triggerCopyCheatSheet(bestCard || document.querySelector(".container") || document.body);
       });
 
       document.body.appendChild(floatBtn);
@@ -496,7 +498,7 @@
       floatBtn.style.display = "none";
     }
   }
-
+    
     function enableContentProtection(uid, canPrint) {
     setupPrintRules(canPrint);
     injectPrintButtons(canPrint);
