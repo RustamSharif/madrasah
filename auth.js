@@ -374,18 +374,62 @@
     document.head.appendChild(style);
   }
 
-  function triggerPrint(targetContainer) {
+    function triggerPrint(targetContainer) {
     var oldAreas = document.querySelectorAll(".madrasah-print-area");
     for (var i = 0; i < oldAreas.length; i++) {
       oldAreas[i].classList.remove("madrasah-print-area");
     }
-    if (targetContainer) {
-      targetContainer.classList.add("madrasah-print-area");
+    var container = targetContainer || document.body;
+    container.classList.add("madrasah-print-area");
+
+    var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if (!isMobile) {
+      window.print();
+      return;
     }
 
-    if (window.Telegram && window.Telegram.WebApp && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
-      alert("Чтобы распечатать или сохранить шпаргалку в PDF с телефона, нажмите на три точки в правом верхнем углу экрана и выберите «Открыть в браузере» (Chrome / Safari).");
-    } else {
+    // На телефоне собираем чистую HTML-страницу шпаргалки без кнопок интерфейса
+    var clone = container.cloneNode(true);
+    var garbage = clone.querySelectorAll("button, .btn, .no-print, .top-nav, #madrasahWmOverlay");
+    for (var g = 0; g < garbage.length; g++) {
+      if (garbage[g].parentNode) garbage[g].parentNode.removeChild(garbage[g]);
+    }
+
+    var titleEl = clone.querySelector("h1, h2, h3, .chapter-title");
+    var rawTitle = titleEl ? titleEl.textContent.trim() : "Шпаргалка_Madrasah";
+    var safeFileName = rawTitle.replace(/[^a-zA-Zа-яА-ЯёЁ0-9_\- ]/g, "").trim().replace(/\s+/g, "_").slice(0, 45) || "Shpargalka";
+
+    var docHtml =
+      '<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+      '<title>' + rawTitle + '</title>' +
+      '<style>' +
+      'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.55; color: #111; max-width: 760px; margin: 20px auto; padding: 0 16px; }' +
+      'h1, h2, h3 { color: #1F523F; margin-top: 18px; }' +
+      'table { width: 100%; border-collapse: collapse; margin: 12px 0; }' +
+      'th, td { border: 1px solid #999; padding: 8px; text-align: left; }' +
+      'ul, ol { padding-left: 20px; }' +
+      'li { margin-bottom: 6px; }' +
+      '.print-bar { background: #E5ECE6; border: 1px solid #8FA695; padding: 12px; border-radius: 10px; margin-bottom: 20px; text-align: center; }' +
+      '.print-bar button { background: #1F523F; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }' +
+      '@media print { .print-bar { display: none !important; } }' +
+      '</style></head><body>' +
+      '<div class="print-bar"><button onclick="window.print()">🖨️ Отправить на печать / Сохранить в PDF</button></div>' +
+      clone.innerHTML +
+      '</body></html>';
+
+    try {
+      var blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = safeFileName + ".html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+    } catch (e) {
       window.print();
     }
   }
