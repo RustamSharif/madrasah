@@ -389,8 +389,8 @@
       window.print();
     }
   }
-
-   // Универсальная плавающая кнопка печати для всех шпаргалок во всех курсах
+  
+  // Универсальная плавающая кнопка печати для всех шпаргалок во всех курсах
   function injectPrintButtons(canPrint) {
     if (!canPrint) return;
 
@@ -404,25 +404,27 @@
       floatBtn.className = "no-print";
       floatBtn.innerHTML = "🖨️ Печать";
       floatBtn.style.cssText =
-        "display: none; position: fixed; right: 16px; bottom: 18px; z-index: 9997;" +
+        "display: none; position: fixed; right: 16px; bottom: 18px; z-index: 99998;" +
         "background: #1F523F; color: #FFFFFF; border: 1.5px solid #8FA695;" +
         "border-radius: 999px; padding: 11px 18px; font-size: 14px; font-weight: 700;" +
-        "box-shadow: 0 4px 14px rgba(14, 22, 17, 0.35); cursor: pointer;" +
+        "box-shadow: 0 4px 16px rgba(14, 22, 17, 0.45); cursor: pointer;" +
         "align-items: center; gap: 6px;";
 
       floatBtn.addEventListener("click", function () {
-        // Ищем открытое модальное окно или активную карточку с текстом урока
-        var activeModal = document.querySelector(".modal-overlay[style*='flex'] .modal-card, .modal-backdrop:not(.hidden) .modal-box, .modal-card:not([style*='none'])");
-        if (activeModal && activeModal.offsetParent !== null) {
-          triggerPrint(activeModal);
-          return;
+        // 1. Если открыто модальное окно — печатаем его содержимое
+        var modals = document.querySelectorAll(".modal-card, .modal-box");
+        for (var m = 0; m < modals.length; m++) {
+          if (modals[m].offsetParent !== null) {
+            triggerPrint(modals[m]);
+            return;
+          }
         }
 
-        // Если это встроенная шпаргалка (как в Сире) — печатаем основной контейнер с текстом
-        var cards = document.querySelectorAll(".card, .sheet-card, .panel, .container");
+        // 2. Если это встроенная шпаргалка (Сира, Арабский, Фикх. Дополнение) — печатаем карточку урока
+        var cards = document.querySelectorAll(".card, .sheet-card, .panel, .cheat-card, .container");
         var bestCard = null;
         for (var i = 0; i < cards.length; i++) {
-          if (cards[i].offsetParent !== null && cards[i].textContent.length > 500) {
+          if (cards[i].offsetParent !== null && cards[i].textContent.length > 200) {
             bestCard = cards[i];
           }
         }
@@ -432,40 +434,61 @@
       document.body.appendChild(floatBtn);
     }
 
-    // Определяем, открыта ли сейчас шпаргалка (и не идёт ли сейчас тест или главное меню)
-    var isHomePage = Boolean(document.getElementById("userIdDisplay"));
-    var isQuizActive = Boolean(document.querySelector(".option-btn, .opt-btn, .quiz-box, .quiz-card"));
-    var hasOpenModal = false;
-    var modals = document.querySelectorAll(".modal-card, .modal-box");
-    for (var m = 0; m < modals.length; m++) {
-      if (modals[m].offsetParent !== null) {
-        hasOpenModal = true;
-        break;
+    // Не показываем на главной странице библиотеки
+    if (document.getElementById("userIdDisplay")) {
+      floatBtn.style.display = "none";
+      return;
+    }
+
+    // Не показываем во время прохождения теста (когда видны варианты ответов)
+    var options = document.querySelectorAll(".option-btn, .opt-btn");
+    for (var o = 0; o < options.length; o++) {
+      if (options[o].offsetParent !== null) {
+        floatBtn.style.display = "none";
+        return;
       }
     }
 
-    // Проверяем, есть ли на странице развёрнутый текст урока (много абзацев/пунктов, но не список глав)
-    var hasLongText = false;
-    if (!isHomePage && !isQuizActive) {
-      var chaptersList = document.querySelectorAll(".chapter-row, .chapter-card, .module-card");
-      var visibleChapters = 0;
-      for (var c = 0; c < chaptersList.length; c++) {
-        if (chaptersList[c].offsetParent !== null) visibleChapters++;
+    // Проверяем:
+    // а) открыто ли всплывающее окно шпаргалки (есть видимая кнопка "Закрыть")
+    // б) открыт ли список глав (есть видимые кнопки "Шпаргалка")
+    var hasCloseBtn = false;
+    var hasCheatListBtn = false;
+    var allBtns = document.querySelectorAll("button");
+
+    for (var b = 0; b < allBtns.length; b++) {
+      var btn = allBtns[b];
+      if (btn.offsetParent === null) continue;
+      var txt = btn.textContent.trim();
+      if (txt === "Закрыть" || txt === "✕" || txt === "×") {
+        hasCloseBtn = true;
       }
-      // Если список глав скрыт (открыта конкретная шпаргалка) и текста много
-      if (visibleChapters === 0 && document.body.innerText.length > 600) {
-        hasLongText = true;
+      if (txt.indexOf("Шпаргалка") !== -1) {
+        hasCheatListBtn = true;
       }
     }
 
-    if (hasOpenModal || hasLongText) {
+    // Если открыто модальное окно — точно показываем
+    if (hasCloseBtn) {
+      floatBtn.style.display = "inline-flex";
+      return;
+    }
+
+    // Если мы на экране списка глав (видны кнопки "Шпаргалка") — скрываем
+    if (hasCheatListBtn) {
+      floatBtn.style.display = "none";
+      return;
+    }
+
+    // Если список глав скрыт, мы внутри раздела и на экране есть текст урока — показываем
+    if (document.body.innerText.trim().length > 250) {
       floatBtn.style.display = "inline-flex";
     } else {
       floatBtn.style.display = "none";
     }
   }
 
-  function enableContentProtection(uid, canPrint) {
+    function enableContentProtection(uid, canPrint) {
     setupPrintRules(canPrint);
     injectPrintButtons(canPrint);
 
