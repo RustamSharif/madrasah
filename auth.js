@@ -374,22 +374,10 @@
     document.head.appendChild(style);
   }
 
-      function triggerPrint(targetContainer) {
-    var oldAreas = document.querySelectorAll(".madrasah-print-area");
-    for (var i = 0; i < oldAreas.length; i++) {
-      oldAreas[i].classList.remove("madrasah-print-area");
-    }
+       function triggerCopyCheatSheet(targetContainer) {
     var container = targetContainer || document.body;
-    container.classList.add("madrasah-print-area");
 
-    var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-    if (!isMobile) {
-      window.print();
-      return;
-    }
-
-    // Очищаем шпаргалку от кнопок интерфейса
+    // Клонируем блок и убираем лишние кнопки интерфейса
     var clone = container.cloneNode(true);
     var garbage = clone.querySelectorAll("button, .btn, .no-print, .top-nav, #madrasahWmOverlay");
     for (var g = 0; g < garbage.length; g++) {
@@ -397,53 +385,31 @@
     }
 
     var titleEl = clone.querySelector("h1, h2, h3, .chapter-title");
-    var rawTitle = titleEl ? titleEl.textContent.trim() : "Шпаргалка_Madrasah";
-    var safeFileName = rawTitle.replace(/[^a-zA-Zа-яА-ЯёЁ0-9_\- ]/g, "").trim().replace(/\s+/g, "_").slice(0, 40) || "Shpargalka";
+    var rawTitle = titleEl ? titleEl.textContent.trim() : "";
+    var bodyText = clone.innerText.trim();
 
-    var docHtml =
-      '<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8">' +
-      '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
-      '<title>' + rawTitle + '</title>' +
-      '<style>' +
-      'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.55; color: #111; max-width: 760px; margin: 20px auto; padding: 0 16px; }' +
-      'h1, h2, h3 { color: #1F523F; margin-top: 18px; }' +
-      'table { width: 100%; border-collapse: collapse; margin: 12px 0; }' +
-      'th, td { border: 1px solid #999; padding: 8px; text-align: left; }' +
-      'ul, ol { padding-left: 20px; } li { margin-bottom: 6px; }' +
-      '</style></head><body>' +
-      clone.innerHTML +
-      '</body></html>';
+    // Убираем дублирование заголовка, если он уже есть в начале текста
+    var cleanText = (rawTitle && bodyText.indexOf(rawTitle) !== 0)
+      ? (rawTitle + "\n\n" + bodyText)
+      : bodyText;
 
-    // 1. Пробуем открыть системное меню "Поделиться" с готовым HTML-файлом (работает офлайн)
-    try {
-      var file = new File([docHtml], safeFileName + ".html", { type: "text/html" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({
-          files: [file],
-          title: rawTitle
-        }).catch(function () {});
-        return;
-      }
-    } catch (e) {}
-
-    // 2. Если система не разрешает передавать файлы — передаём чистый текст шпаргалки в меню "Поделиться" (там тоже есть кнопка "Печать")
-    var cleanText = rawTitle + "\n\n" + clone.innerText.trim();
-    if (navigator.share) {
-      navigator.share({
-        title: rawTitle,
-        text: cleanText
-      }).catch(function () {});
-      return;
-    }
-
-    // 3. Запасной вариант — копируем в буфер обмена
     copyTextToClipboard(cleanText);
-    alert("Текст шпаргалки скопирован! Вставьте его в заметки или любой документ для печати.");
+
+    // Показываем подтверждение прямо на кнопке
+    var floatBtn = document.getElementById("madrasahFloatingPrintBtn");
+    if (floatBtn) {
+      floatBtn.innerHTML = "✓ Скопировано!";
+      floatBtn.style.background = "#2E6F40";
+      setTimeout(function () {
+        floatBtn.innerHTML = "📋 Скопировать";
+        floatBtn.style.background = "#1F523F";
+      }, 2000);
+    }
   }
-  
-  // Универсальная плавающая кнопка печати для всех шпаргалок во всех курсах
-  function injectPrintButtons(canPrint) {
-    if (!canPrint) return;
+
+  // Универсальная плавающая кнопка копирования шпаргалок (только для оплативших)
+  function injectPrintButtons(canCopy) {
+    if (!canCopy) return;
 
     var btnId = "madrasahFloatingPrintBtn";
     var floatBtn = document.getElementById(btnId);
@@ -453,25 +419,25 @@
       floatBtn.id = btnId;
       floatBtn.type = "button";
       floatBtn.className = "no-print";
-      floatBtn.innerHTML = "🖨️ Печать";
+      floatBtn.innerHTML = "📋 Скопировать";
       floatBtn.style.cssText =
         "display: none; position: fixed; right: 16px; bottom: 18px; z-index: 99998;" +
         "background: #1F523F; color: #FFFFFF; border: 1.5px solid #8FA695;" +
         "border-radius: 999px; padding: 11px 18px; font-size: 14px; font-weight: 700;" +
         "box-shadow: 0 4px 16px rgba(14, 22, 17, 0.45); cursor: pointer;" +
-        "align-items: center; gap: 6px;";
+        "align-items: center; gap: 6px; transition: background 0.2s;";
 
       floatBtn.addEventListener("click", function () {
-        // 1. Если открыто модальное окно — печатаем его содержимое
+        // 1. Если открыто модальное окно — копируем его содержимое
         var modals = document.querySelectorAll(".modal-card, .modal-box");
         for (var m = 0; m < modals.length; m++) {
           if (modals[m].offsetParent !== null) {
-            triggerPrint(modals[m]);
+            triggerCopyCheatSheet(modals[m]);
             return;
           }
         }
 
-        // 2. Если это встроенная шпаргалка (Сира, Арабский, Фикх. Дополнение) — печатаем карточку урока
+        // 2. Если это встроенная шпаргалка — копируем карточку урока
         var cards = document.querySelectorAll(".card, .sheet-card, .panel, .cheat-card, .container");
         var bestCard = null;
         for (var i = 0; i < cards.length; i++) {
@@ -479,19 +445,17 @@
             bestCard = cards[i];
           }
         }
-        triggerPrint(bestCard || document.body);
+        triggerCopyCheatSheet(bestCard || document.body);
       });
 
       document.body.appendChild(floatBtn);
     }
 
-    // Не показываем на главной странице библиотеки
     if (document.getElementById("userIdDisplay")) {
       floatBtn.style.display = "none";
       return;
     }
 
-    // Не показываем во время прохождения теста (когда видны варианты ответов)
     var options = document.querySelectorAll(".option-btn, .opt-btn");
     for (var o = 0; o < options.length; o++) {
       if (options[o].offsetParent !== null) {
@@ -500,9 +464,6 @@
       }
     }
 
-    // Проверяем:
-    // а) открыто ли всплывающее окно шпаргалки (есть видимая кнопка "Закрыть")
-    // б) открыт ли список глав (есть видимые кнопки "Шпаргалка")
     var hasCloseBtn = false;
     var hasCheatListBtn = false;
     var allBtns = document.querySelectorAll("button");
@@ -519,19 +480,16 @@
       }
     }
 
-    // Если открыто модальное окно — точно показываем
     if (hasCloseBtn) {
       floatBtn.style.display = "inline-flex";
       return;
     }
 
-    // Если мы на экране списка глав (видны кнопки "Шпаргалка") — скрываем
     if (hasCheatListBtn) {
       floatBtn.style.display = "none";
       return;
     }
 
-    // Если список глав скрыт, мы внутри раздела и на экране есть текст урока — показываем
     if (document.body.innerText.trim().length > 250) {
       floatBtn.style.display = "inline-flex";
     } else {
