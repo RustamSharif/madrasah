@@ -391,45 +391,11 @@
   }
 
   // Автоматическое добавление кнопки печати во все виды шпаргалок
+    // Автоматическое добавление кнопки печати строго в самый низ любой шпаргалки
   function injectPrintButtons(canPrint) {
     if (!canPrint) return;
 
-    // 1. Встроенные карточки шпаргалок (как в Сире, где снизу кнопки «Назад» и «Тест»)
-    var cards = document.querySelectorAll(".card, .sheet-card, .panel");
-    for (var i = 0; i < cards.length; i++) {
-      var card = cards[i];
-      if (card.querySelector(".madrasah-print-btn")) continue;
-      var hasBackBtn = false;
-      var btns = card.querySelectorAll("button");
-      for (var b = 0; b < btns.length; b++) {
-        if (btns[b].textContent.indexOf("Назад") !== -1) {
-          hasBackBtn = true;
-          break;
-        }
-      }
-      if (hasBackBtn && card.textContent.length > 300) {
-        var actionsRow = card.querySelector(".chapter-actions") || btns[btns.length - 1].parentNode;
-        var printBtn = document.createElement("button");
-        printBtn.type = "button";
-        printBtn.className = "btn btn-cheat madrasah-print-btn no-print";
-        printBtn.innerHTML = "🖨️ Печать";
-        (function (container) {
-          printBtn.addEventListener("click", function () {
-            triggerPrint(container);
-          });
-        })(card);
-
-        if (actionsRow && actionsRow !== card) {
-          actionsRow.style.gridTemplateColumns = "repeat(auto-fit, minmax(90px, 1fr))";
-          actionsRow.appendChild(printBtn);
-        } else {
-          printBtn.style.marginTop = "10px";
-          card.appendChild(printBtn);
-        }
-      }
-    }
-
-    // 2. Всплывающие модальные окна шпаргалок
+    // 1. Всплывающие модальные окна шпаргалок (Сахабы, Фикх, Таджвид и др.)
     var modals = document.querySelectorAll(".modal-card, .modal-box");
     for (var m = 0; m < modals.length; m++) {
       var modal = modals[m];
@@ -437,7 +403,7 @@
       var modalPrintBtn = document.createElement("button");
       modalPrintBtn.type = "button";
       modalPrintBtn.className = "btn btn-cheat madrasah-print-btn no-print";
-      modalPrintBtn.style.marginTop = "12px";
+      modalPrintBtn.style.cssText = "margin-top: 14px; width: 100%;";
       modalPrintBtn.innerHTML = "🖨️ Распечатать шпаргалку";
       (function (container) {
         modalPrintBtn.addEventListener("click", function () {
@@ -446,9 +412,47 @@
       })(modal);
       modal.appendChild(modalPrintBtn);
     }
-  }
 
-  var protectionEnabled = false;
+    // 2. Встроенные шпаргалки (Сира, Фикх. Дополнение и др.)
+    // Ищем любую видимую кнопку "Назад" внутри контента (исключая самую верхнюю шапку страницы)
+    var allButtons = document.querySelectorAll("button");
+    for (var b = 0; b < allButtons.length; b++) {
+      var btn = allButtons[b];
+      if (btn.offsetParent === null) continue; // пропускаем скрытые
+      var btnText = btn.textContent.trim();
+      if (btnText !== "Назад" && btnText !== "Назад к главам") continue;
+
+      // Ищем родительскую карточку шпаргалки
+      var card = btn.closest(".card, .sheet-card, .panel, .cheat-card, .cheat-box, .module-card, div[class*='cheat'], div[class*='sheet']");
+      if (!card) {
+        // Если нестандартный класс — поднимаемся вверх до блока с большим текстом
+        var parent = btn.parentElement;
+        while (parent && parent !== document.body) {
+          if (parent.textContent.length > 400 && !parent.classList.contains("container") && !parent.classList.contains("wrap")) {
+            card = parent;
+            break;
+          }
+          parent = parent.parentElement;
+        }
+      }
+
+      if (card && !card.querySelector(".madrasah-print-btn") && card.textContent.length > 400) {
+        var printBtn = document.createElement("button");
+        printBtn.type = "button";
+        printBtn.className = "btn btn-cheat madrasah-print-btn no-print";
+        printBtn.style.cssText = "margin-top: 12px; width: 100%; display: flex; align-items: center; justify-content: center;";
+        printBtn.innerHTML = "🖨️ Распечатать шпаргалку";
+        (function (container) {
+          printBtn.addEventListener("click", function () {
+            triggerPrint(container);
+          });
+        })(card);
+
+        // Всегда добавляем строго в самый низ карточки на всю ширину
+        card.appendChild(printBtn);
+      }
+    }
+  }
 
   function enableContentProtection(uid, canPrint) {
     setupPrintRules(canPrint);
