@@ -1,5 +1,5 @@
 ```javascript
-const CACHE_NAME = "madrasah-offline-v12";
+const CACHE_NAME = "madrasah-offline-v13";
 
 const ASSETS_TO_CACHE = [
   "./",
