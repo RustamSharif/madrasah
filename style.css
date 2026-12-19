@@ -72,10 +72,12 @@ a[href*="index.html"],
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
 }
 
-/* Шапки всех 11 курсов с золотистой окантовкой */
+/* Шапки главной страницы и ВСЕХ 11 курсов с золотой окантовкой */
 header,
 .header,
 .hero,
+.main-hero,
+.course-hero,
 .hero-banner,
 .hero-card,
 .course-header,
@@ -101,6 +103,8 @@ header,
 header h1,
 .header h1,
 .hero h1,
+.main-hero h1,
+.course-hero h1,
 .hero-title,
 .course-header h1 {
   font-size: 22px !important;
@@ -112,6 +116,8 @@ header h1,
 header p,
 .header p,
 .hero p,
+.main-hero p,
+.course-hero p,
 .hero-subtitle,
 .course-header p {
   margin: 0 auto !important;
@@ -144,17 +150,25 @@ header p,
   font-weight: 600 !important;
 }
 
-/* Единая широкая сетка карточек для всех 11 разделов */
+/* Убираем общую белую подложку в Фикх аль-Ибада, чтобы каждая глава была отдельной капсулой */
+#menu-screen.card,
+.courses-list,
+.modules-list,
 .chapters-grid,
 .chapter-list,
-.modules-list,
 .cards-list {
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
   width: 100% !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 
+/* Единые широкие белые капсулы для всех курсов и глав */
 .card,
 .panel,
 .quiz-box,
@@ -167,33 +181,46 @@ header p,
 .module-card,
 .lesson-card,
 .course-card,
-.hadith-card {
+.chapter-row {
   width: 100% !important;
   max-width: 100% !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
   box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
   background: var(--card-bg) !important;
   color: var(--text-main) !important;
   border: 1px solid rgba(212, 175, 55, 0.45) !important;
   border-radius: 16px !important;
   padding: 16px !important;
   margin-bottom: 14px !important;
+  height: auto !important;
+  min-height: 0 !important;
   box-shadow: 0 4px 14px rgba(14, 22, 17, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
 }
 
-.chapter-row {
+/* Исключение для главной страницы: карточка курса с иконкой слева остаётся в строку */
+.courses-list .course-card {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 14px !important;
+}
+
+/* Исправляем сдвиг вправо в разделе «40 хадисов Ан-Науауи» */
+.layout-grid,
+.hadith-list,
+#hadithList,
+.chapter-tabs,
+#chapterTabs {
   width: 100% !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
-  background: var(--card-bg) !important;
-  border: 1px solid rgba(212, 175, 55, 0.45) !important;
-  border-radius: 16px !important;
-  padding: 16px !important;
-  margin-bottom: 14px !important;
-  height: auto !important;
-  min-height: 0 !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  list-style: none !important;
   box-sizing: border-box !important;
 }
 
@@ -203,27 +230,31 @@ header p,
   margin-bottom: 12px !important;
 }
 
-.chapter-title {
+.chapter-title,
+.module-title {
   font-size: 16.5px !important;
   font-weight: 700 !important;
   color: var(--text-main) !important;
   margin: 4px 0 !important;
 }
 
-.chapter-meta {
+.chapter-meta,
+.module-desc {
   font-size: 13px !important;
   color: var(--text-muted) !important;
 }
 
 /* Кнопки 50 на 50 во всех курсах */
-.chapter-actions {
+.chapter-actions,
+.card-actions {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
   gap: 10px !important;
   width: 100% !important;
 }
 
-.chapter-actions.single {
+.chapter-actions.single,
+.card-actions.single {
   grid-template-columns: 1fr !important;
 }
 
@@ -258,7 +289,7 @@ header p,
   border-color: var(--border-color) !important;
 }
 
-/* Скрытие модальных окон до нажатия кнопки (исправление Таджвида) */
+/* Скрытие модальных окон до нажатия кнопки */
 .modal-backdrop[style*="display: none"],
 .modal-overlay[style*="display: none"],
 .modal-overlay:not([style*="display: flex"]):not([style*="display: block"]),
@@ -334,50 +365,4 @@ header p,
 .theme-btn,
 button[onclick*="toggleTheme"] {
   display: none !important;
-}
-/* === ФИНАЛЬНАЯ ПОЛИРОВКА: СИРА, ФИКХ АЛЬ-ИБАДА И 40 ХАДИСОВ === */
-
-/* Убираем белую общую подложку вокруг списка глав в Фикх аль-Ибада и Сире, чтобы каждая глава была отдельной капсулой */
-#chaptersList,
-#modulesList,
-.chapters-container,
-.modules-container,
-.list-wrap {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-  width: 100% !important;
-}
-
-/* Каждая глава в Фикх аль-Ибада и Сире — отдельная белая карточка на всю ширину с золотой окантовкой */
-.chapter-item,
-.module-item,
-.topic-card,
-.section-card,
-.chapter-row,
-.chapter-card {
-  width: 100% !important;
-  max-width: 100% !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-  margin-bottom: 14px !important;
-  background: var(--card-bg) !important;
-  border: 1px solid rgba(212, 175, 55, 0.5) !important;
-  border-radius: 16px !important;
-  padding: 16px !important;
-  box-shadow: 0 4px 14px rgba(14, 22, 17, 0.14) !important;
-  box-sizing: border-box !important;
-}
-
-/* Исправляем сдвиг вправо в разделе «40 хадисов Ан-Науауи» */
-body .container > div,
-.hadith-list,
-.hadiths-grid,
-.chapters-tabs {
-  width: 100% !important;
-  max-width: 100% !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-  box-sizing: border-box !important;
 }
