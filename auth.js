@@ -1,5 +1,6 @@
 (function () {
   var REGISTRATION_BOT = "madrasah_support_bot";
+  var TG_BASE = ["https:", "", "t.me"].join("/");
 
   function isAndroidApp() {
     try {
@@ -21,8 +22,16 @@
     }
   }
 
+  function openBotLink(url) {
+    if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === "function") {
+      window.Telegram.WebApp.openTelegramLink(url);
+    } else {
+      window.open(url, "_blank");
+    }
+  }
+
   function setupHeaderAndFooter() {
-    // 1. Золотая арабская басмала в верхней плашке по центру
+    // 1. Золотая арабская басмала в верхней плашке на главной странице
     var idBar = document.querySelector(".id-bar");
     if (idBar) {
       idBar.style.justifyContent = "center";
@@ -31,6 +40,15 @@
         '<div style="font-size:22px;font-weight:700;color:#9E7B1C;letter-spacing:0.5px;text-align:center;text-shadow:0 1px 1px rgba(255,255,255,0.8);font-family:\'Traditional Arabic\',\'Amiri\',serif;">' +
         'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ' +
         '</div>';
+    } else {
+      // На внутренних страницах курсов (Акида, Арабский) убираем дублирующую басмалу из шапки
+      var headerNodes = document.querySelectorAll("header div, header p, .header div, .header p, .hero div, .hero p, .course-header div, .course-header p");
+      for (var k = 0; k < headerNodes.length; k++) {
+        var txt = headerNodes[k].textContent.trim();
+        if (txt.indexOf("بِسْمِ اللَّهِ") !== -1 || txt.indexOf("بسم الله الرحمن الرحيم") !== -1) {
+          headerNodes[k].style.display = "none";
+        }
+      }
     }
 
     // 2. Три одинаковые рабочие кнопки внизу главной страницы
@@ -47,8 +65,8 @@
 
     if (supportBtn && supportBtn.parentNode && !document.getElementById("madrasahFooterActions")) {
       var parentBlock = supportBtn.parentNode;
-      var supportHref = "https://t.me" + REGISTRATION_BOT;
-      var donateHref = "https://t.me" + REGISTRATION_BOT + "?text=" + encodeURIComponent("Ассаляму алейкум! Хочу поддержать развитие проекта «Исламская библиотека знаний».");
+      var supportHref = TG_BASE + "/" + REGISTRATION_BOT;
+      var donateHref = TG_BASE + "/" + REGISTRATION_BOT + "?text=" + encodeURIComponent("Ассаляму алейкум! Хочу поддержать развитие проекта «Исламская библиотека знаний».");
 
       var legalBtn = null;
       var btns = document.querySelectorAll("a, button");
@@ -81,33 +99,23 @@
         container.appendChild(legalClone);
       }
 
-      var supLink = document.createElement("a");
-      supLink.href = supportHref;
-      supLink.target = "_blank";
-      supLink.rel = "noopener noreferrer";
-      supLink.style.cssText = btnStyle;
-      supLink.innerHTML = "💬 Написать в поддержку";
-      supLink.addEventListener("click", function (e) {
-        if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === "function") {
-          e.preventDefault();
-          window.Telegram.WebApp.openTelegramLink(supportHref);
-        }
+      var supBtn = document.createElement("button");
+      supBtn.type = "button";
+      supBtn.style.cssText = btnStyle;
+      supBtn.innerHTML = "💬 Написать в поддержку";
+      supBtn.addEventListener("click", function () {
+        openBotLink(supportHref);
       });
-      container.appendChild(supLink);
+      container.appendChild(supBtn);
 
-      var donLink = document.createElement("a");
-      donLink.href = donateHref;
-      donLink.target = "_blank";
-      donLink.rel = "noopener noreferrer";
-      donLink.style.cssText = btnStyle;
-      donLink.innerHTML = "🤍 Поддержать проект";
-      donLink.addEventListener("click", function (e) {
-        if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === "function") {
-          e.preventDefault();
-          window.Telegram.WebApp.openTelegramLink(donateHref);
-        }
+      var donBtn = document.createElement("button");
+      donBtn.type = "button";
+      donBtn.style.cssText = btnStyle;
+      donBtn.innerHTML = "🤍 Поддержать проект";
+      donBtn.addEventListener("click", function () {
+        openBotLink(donateHref);
       });
-      container.appendChild(donLink);
+      container.appendChild(donBtn);
 
       parentBlock.parentNode.insertBefore(container, parentBlock);
       parentBlock.style.display = "none";
