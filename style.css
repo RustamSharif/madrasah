@@ -380,3 +380,10 @@ box-shadow: 0 3px 10px rgba(14, 22, 17, 0.08) !important;
 button[onclick="toggleTheme"] {
 display: none !important;
 }
+/* Скрываем лишнюю басмалу внутри шапок разделов (остаётся только главная басмала наверху) */
+.course-header .bismillah,
+.header .bismillah,
+.hero .bismillah,
+.bismillah-title {
+  display: none !important;
+}
