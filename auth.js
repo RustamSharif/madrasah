@@ -33,7 +33,7 @@
         '</div>';
     }
 
-    // 2. Три одинаковые заметные кнопки внизу главной страницы
+    // 2. Три одинаковые рабочие кнопки внизу главной страницы
     var supportBtn = document.getElementById("supportLinkBtn");
     if (!supportBtn) {
       var allLinks = document.querySelectorAll("a, button");
@@ -83,7 +83,8 @@
 
       var supLink = document.createElement("a");
       supLink.href = supportHref;
-      supLink.target = "_system";
+      supLink.target = "_blank";
+      supLink.rel = "noopener noreferrer";
       supLink.style.cssText = btnStyle;
       supLink.innerHTML = "💬 Написать в поддержку";
       supLink.addEventListener("click", function (e) {
@@ -96,7 +97,8 @@
 
       var donLink = document.createElement("a");
       donLink.href = donateHref;
-      donLink.target = "_system";
+      donLink.target = "_blank";
+      donLink.rel = "noopener noreferrer";
       donLink.style.cssText = btnStyle;
       donLink.innerHTML = "🤍 Поддержать проект";
       donLink.addEventListener("click", function (e) {
@@ -112,7 +114,6 @@
     }
   }
 
-  // Заглушка для совместимости со страницами курсов
   window.protectCoursePage = function () {};
 
   function initAppAccess() {
@@ -127,7 +128,6 @@
     setupHeaderAndFooter();
   }
 
-  // Системная кнопка "Назад" на Android
   if (isAndroidApp() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
     window.Capacitor.Plugins.App.addListener("backButton", function () {
       var closeBtns = document.querySelectorAll("button");
