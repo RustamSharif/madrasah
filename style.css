@@ -335,3 +335,49 @@ header p,
 button[onclick*="toggleTheme"] {
   display: none !important;
 }
+/* === ФИНАЛЬНАЯ ПОЛИРОВКА: СИРА, ФИКХ АЛЬ-ИБАДА И 40 ХАДИСОВ === */
+
+/* Убираем белую общую подложку вокруг списка глав в Фикх аль-Ибада и Сире, чтобы каждая глава была отдельной капсулой */
+#chaptersList,
+#modulesList,
+.chapters-container,
+.modules-container,
+.list-wrap {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: 100% !important;
+}
+
+/* Каждая глава в Фикх аль-Ибада и Сире — отдельная белая карточка на всю ширину с золотой окантовкой */
+.chapter-item,
+.module-item,
+.topic-card,
+.section-card,
+.chapter-row,
+.chapter-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  margin-bottom: 14px !important;
+  background: var(--card-bg) !important;
+  border: 1px solid rgba(212, 175, 55, 0.5) !important;
+  border-radius: 16px !important;
+  padding: 16px !important;
+  box-shadow: 0 4px 14px rgba(14, 22, 17, 0.14) !important;
+  box-sizing: border-box !important;
+}
+
+/* Исправляем сдвиг вправо в разделе «40 хадисов Ан-Науауи» */
+body .container > div,
+.hadith-list,
+.hadiths-grid,
+.chapters-tabs {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
