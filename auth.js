@@ -1,4 +1,57 @@
 (function () {
+    // ЕДИНАЯ ВЕРСИЯ ПРИЛОЖЕНИЯ (меняйте только эту строку при обновлениях)
+  var APP_VERSION = "2026.12.20.1";
+
+  // 1. Автоматически обновляем версию style.css на любой открытой странице
+  // (отвязываемся от старых ?v=20261221 в HTML-файлах)
+  function forceFreshStyles() {
+    var links = document.querySelectorAll('link[rel="stylesheet"]');
+    for (var i = 0; i < links.length; i++) {
+      var href = links[i].getAttribute("href");
+      if (href && href.indexOf("style.css") !== -1) {
+        var cleanHref = href.split("?")[0];
+        var targetHref = cleanHref + "?v=" + APP_VERSION;
+        if (href !== targetHref) {
+          links[i].setAttribute("href", targetHref);
+        }
+      }
+    }
+  }
+  forceFreshStyles();
+
+  // 2. Жёсткий сброс кэша браузера (Яндекс, Chrome, Telegram WebView) при смене версии
+  (function checkAppVersionAndPurgeCache() {
+    try {
+      var savedVer = localStorage.getItem("madrasah_app_version");
+      if (savedVer !== APP_VERSION) {
+        localStorage.setItem("madrasah_app_version", APP_VERSION);
+
+        // Удаляем все кэши Service Worker в браузере
+        if ("caches" in window) {
+          caches.keys().then(function (names) {
+            for (var i = 0; i < names.length; i++) {
+              caches.delete(names[i]);
+            }
+          });
+        }
+
+        // Принудительно обновляем сам Service Worker
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            for (var j = 0; j < regs.length; j++) {
+              regs[j].update();
+            }
+          });
+        }
+
+        // Если это не самый первый заход пользователя — перезагружаем страницу с сервера
+        if (savedVer !== null) {
+          window.location.reload(true);
+        }
+      }
+    } catch (e) {}
+  })();
+
   var REGISTRATION_BOT = "madrasah_support_bot";
   var TG_BASE = ["https:", "", "t.me"].join("/");
 
