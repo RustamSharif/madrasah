@@ -230,7 +230,7 @@
       if (Array.isArray(questionsArr)) {
         for (var i = 0; i < questionsArr.length; i++) {
           var raw = questionsArr[i];
-          var rawCorrect = (raw.correct !== undefined) ? raw.correct : ((raw.ans !== undefined) ? raw.ans : ((raw.a !== undefined) ? raw.a : raw.answer));
+          var rawCorrect = (raw.correct !== undefined) ? raw.correct : ((raw.c !== undefined) ? raw.c : ((raw.ans !== undefined) ? raw.ans : ((raw.a !== undefined) ? raw.a : raw.answer)));
           var optsArr = raw.options || raw.opts || new Array();
           var finalCorrectIdx = 0;
 
@@ -243,9 +243,6 @@
               var foundIdx = optsArr.indexOf(rawCorrect);
               finalCorrectIdx = foundIdx >= 0 ? foundIdx : 0;
             }
-          }
-          if (num === 1 && finalCorrectIdx > 0) {
-            finalCorrectIdx -= 1;
           }
 
           window.AQEEDAH_DATA.questions.push({
