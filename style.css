@@ -565,7 +565,7 @@ button[onclick*="toggleTheme"] {
    ЕДИНЫЙ ФОН С АРАБСКИМИ ЗВЁЗДАМИ, ОКАНТОВКА КНОПКИ «ТЕСТ» И ШИРИНА ПЛАШЕК
    ========================================================================== */
 
-/* 1. Текстура сукна + исламские 8-конечные звёзды (как в Фикх аль-Ибада) для ВСЕГО приложения */
+/* 1. Текстура сукна + исламские 8-конечные звёзды (как в Фикх аль-Ибада) */
 html,
 body {
   background-color: #364B3D !important;
@@ -573,31 +573,30 @@ body {
   background-repeat: repeat !important;
 }
 
-/* 2. Одинаковая ширина капсул «Назад» и «Пройдено: 0 / 10» (в Арабском и Таджвиде) */
-.top-nav .back-btn,
-.top-nav .btn-back,
-.top-nav .nav-btn,
-.top-nav .top-progress-pill,
-.top-nav .stat-pill,
-.top-nav > a,
-.top-nav > span {
-  width: 145px !important;
-  min-width: 145px !important;
+/* 2. Одинаковая ширина ЛЮБЫХ двух крайних плашек/кнопок в верхней панели (.top-nav) */
+html body .top-nav > *:first-child,
+html body .top-nav > *:last-child:not(.hidden),
+html body .top-bar > *:first-child,
+html body .top-bar > *:last-child:not(.hidden) {
+  width: 148px !important;
+  min-width: 148px !important;
+  max-width: 148px !important;
   height: 38px !important;
+  min-height: 38px !important;
   padding: 0 12px !important;
   font-size: 13.5px !important;
+  font-weight: 600 !important;
+  border-radius: 20px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   white-space: nowrap !important;
+  box-sizing: border-box !important;
 }
 
 /* 3. Чёткая светлая окантовка для зелёной кнопки «Тест» в правом верхнем углу */
-.top-nav .btn-primary,
-.top-nav button.btn-primary {
-  width: 145px !important;
-  min-width: 145px !important;
-  height: 38px !important;
+html body .top-nav .btn-primary:not(.hidden),
+html body .top-nav button.btn-primary:not(.hidden) {
   border: 1.5px solid #E5ECE6 !important;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3) !important;
 }
