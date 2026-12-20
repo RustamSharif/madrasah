@@ -229,13 +229,20 @@
       }
       if (Array.isArray(questionsArr)) {
         for (var i = 0; i < questionsArr.length; i++) {
-          var q = questionsArr[i];
-          q.chapter = chId;
-          window.AQEEDAH_DATA.questions.push(q);
+          var raw = questionsArr[i];
+          window.AQEEDAH_DATA.questions.push({
+            chapter: chId,
+            question: raw.question || raw.q || "",
+            options: raw.options || raw.opts || new Array(),
+            correct: (raw.correct !== undefined) ? raw.correct : raw.ans,
+            explanation: raw.explanation || raw.exp || "",
+            source: raw.source || raw.src || ""
+          });
         }
       }
     };
   </script>
+
   </script>
   <script src="aqeedah_part1.js?v=20261204"></script>
   <script src="aqeedah_part2.js?v=20261204"></script>
