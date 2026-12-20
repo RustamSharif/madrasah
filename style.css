@@ -710,3 +710,31 @@ html body .container > button.btn-primary {
   border: 1.5px solid #E5ECE6 !important;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25) !important;
 }
+/* ==========================================================================
+   ПАНЕЛЬ УПРАВЛЕНИЯ ЧТЕЦОМ В ОДИН РЯД (КОРАН)
+   ========================================================================== */
+html body .audio-controls,
+html body .reciter-actions,
+html body .player-controls,
+html body div:has(> #play-all-btn),
+html body div:has(> #playAllBtn) {
+  display: grid !important;
+  grid-template-columns: 1.45fr 1.1fr 0.75fr !important;
+  gap: 8px !important;
+  width: 100% !important;
+  align-items: center !important;
+}
+
+html body .audio-controls .btn,
+html body .reciter-actions .btn,
+html body .player-controls .btn,
+html body div:has(> #play-all-btn) .btn,
+html body div:has(> #playAllBtn) .btn {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 8px 6px !important;
+  font-size: 12.5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
