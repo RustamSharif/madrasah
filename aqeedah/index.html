@@ -467,7 +467,7 @@
         document.getElementById("qCounter").textContent = "Вопрос " + (state.index + 1) + " из " + state.questions.length;
         document.getElementById("quizLiveScore").textContent = "Правильно: " + state.score;
         document.getElementById("qMeta").textContent = ch ? ch.title : "";
-        document.getElementById("qText").textContent = q.question;
+        document.getElementById("qText").textContent = q.question || q.q || "";
 
         var expBox = document.getElementById("explanationBox");
         expBox.classList.add("hidden");
