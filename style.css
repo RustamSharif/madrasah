@@ -606,3 +606,83 @@ html body #top-right-btn.btn-primary:not(.hidden) {
   border: 1.5px solid #E5ECE6 !important;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3) !important;
 }
+/* ==========================================================================
+   ФИКСЫ ДЛЯ РАЗДЕЛА «ИЗБРАННЫЕ СУРЫ И АЯТЫ КОРАНА» (В КОНЕЦ style.css)
+   ========================================================================== */
+
+/* 1. Верхняя панель с 3 кнопками (Назад, A-, A+): убираем вылет за правый край */
+html body .top-nav:has(#font-dec),
+html body .top-nav:has(#fontDec),
+html body .top-nav:has(.font-btn) {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+html body .top-nav:has(#font-dec) > *:first-child,
+html body .top-nav:has(#fontDec) > *:first-child,
+html body .top-nav:has(.font-btn) > *:first-child {
+  width: auto !important;
+  min-width: 105px !important;
+  max-width: none !important;
+  margin-right: auto !important;
+}
+
+html body #font-dec,
+html body #font-inc,
+html body #fontDec,
+html body #fontInc,
+html body .font-btn {
+  width: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  margin-left: 0 !important;
+  border-radius: 19px !important;
+}
+
+/* 2. Кнопки «Назад к сурам» и «Отметить прочитанным» — строго одинаковой ширины 50/50 */
+html body .reader-nav,
+html body .surah-nav,
+html body .reader-top-actions,
+html body .surah-top-bar,
+html body div:has(> #mark-read-btn),
+html body div:has(> #markReadBtn) {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin-bottom: 12px !important;
+}
+
+html body .reader-nav > *,
+html body .surah-nav > *,
+html body .reader-top-actions > *,
+html body .surah-top-bar > *,
+html body div:has(> #mark-read-btn) > *,
+html body div:has(> #markReadBtn) > * {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 40px !important;
+  padding: 0 10px !important;
+  border-radius: 20px !important;
+  font-size: 13px !important;
+  white-space: nowrap !important;
+}
+
+/* 3. Светлая окантовка для зелёных кнопок на фоне сукна («Отметить прочитанным» и «Вернуться к списку») */
+html body #mark-read-btn,
+html body #markReadBtn,
+html body .btn-mark-read,
+html body .reader-footer .btn-primary,
+html body #reader-screen > .btn-primary,
+html body #readerView > .btn-primary,
+html body button[onclick*="backToSurahs"],
+html body button[onclick*="returnToMenu"] {
+  border: 1.5px solid #E5ECE6 !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28) !important;
+}
