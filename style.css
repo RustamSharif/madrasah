@@ -407,3 +407,81 @@ audio {
 button[onclick*="toggleTheme"] {
   display: none !important;
 }
+/* ==========================================================================
+   ФИНАЛЬНЫЕ ПРАВКИ ДЛЯ ТАДЖВИДА И ФИКХ АЛЬ-ИБАДА (В КОНЕЦ style.css)
+   ========================================================================== */
+
+/* 1. Добавляем .surface-card в список карточек (исправляет прозрачный фон теста в Таджвиде) */
+.surface-card {
+  width: 100%;
+  background-color: var(--card-bg);
+  color: var(--text-main);
+  border: 1px solid rgba(212, 175, 55, 0.48);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 14px rgba(14, 22, 17, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+#menu-screen.surface-card {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+/* 2. Модальные окна по умолчанию СКРЫТЫ (исправляет пустое окно при входе в Таджвид) */
+.modal-overlay,
+.modal-backdrop {
+  display: none;
+}
+
+/* 3. В Фикх аль-Ибада ставим кнопки «Шпаргалка» и «Тест» в ряд 50 на 50 поверх локального flex */
+.chapter-actions,
+.card-actions {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+/* 4. Оформление шапки модального окна и текста вопроса в Таджвиде и Фикхе */
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  gap: 10px;
+}
+
+.quiz-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.question-text {
+  font-size: 16.5px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  line-height: 1.45;
+}
+
+.quiz-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  gap: 10px;
+}
+
+.quiz-footer .btn {
+  width: auto;
+}
