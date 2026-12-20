@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MADRASAH — ЕДИНЫЙ ВИЗУАЛЬНЫЙ СТАНДАРТ
+   MADRASAH — ЕДИНЫЙ ВИЗУАЛЬНЫЙ СТАНДАРТ (ЧИСТАЯ ВЕРСИЯ)
    Палитра: «Болотно-зелёное сукно» + благородное золото
    ========================================================================== */
 
@@ -17,7 +17,6 @@
   --border-color: #8FA695;
   --gold-accent: #D4AF37;
 
-  /* Статусы ответов в тестах */
   --correct-bg: #C7DFC9;
   --correct-border: #4D7C55;
   --correct-text: #16301B;
@@ -26,7 +25,6 @@
   --wrong-text: #421814;
 }
 
-/* 1. БАЗОВЫЙ СБРОС И ФОН ПРИЛОЖЕНИЯ */
 *,
 *::before,
 *::after {
@@ -58,13 +56,15 @@ body {
   padding: 16px 14px 40px;
 }
 
-/* Железное скрытие неактивных экранов и элементов */
+/* Железное скрытие любых скрытых экранов и элементов */
 .hidden,
-[hidden] {
+[hidden],
+[style*="display: none"],
+[style*="display:none"] {
   display: none !important;
 }
 
-/* 2. ВЕРХНЯЯ НАВИГАЦИЯ И КНОПКА «НАЗАД» */
+/* Верхняя навигация и кнопка «Назад» */
 .top-nav,
 .top-bar,
 .topbar {
@@ -96,15 +96,7 @@ a[href*="index.html"],
   box-shadow: 0 2px 6px rgba(14, 22, 17, 0.14);
 }
 
-a[href*="index.html"]:hover,
-.back-btn:hover,
-.btn-back:hover,
-.btn-nav:hover,
-.nav-btn:hover {
-  background-color: var(--item-bg);
-}
-
-/* Верхняя плашка с басмалой на главной */
+/* Верхняя плашка с басмалой */
 .id-bar {
   width: 100%;
   margin-bottom: 14px;
@@ -114,7 +106,7 @@ a[href*="index.html"]:hover,
   box-shadow: 0 3px 10px rgba(14, 22, 17, 0.08);
 }
 
-/* 3. ШАПКА ГЛАВНОЙ СТРАНИЦЫ И ВСЕХ КУРСОВ */
+/* Шапка главной страницы и ВСЕХ курсов (золотая каёмка поверх локальных стилей) */
 header,
 .header,
 .hero,
@@ -128,14 +120,14 @@ header,
 .banner,
 .top-card {
   width: 100%;
-  background: var(--hero-grad);
-  color: var(--text-light);
-  border-radius: 18px;
-  padding: 22px 18px;
-  margin-bottom: 18px;
-  text-align: center;
-  border: 1.5px solid var(--gold-accent);
-  box-shadow: 0 8px 24px rgba(14, 22, 17, 0.25), inset 0 0 0 1px rgba(255, 248, 220, 0.18);
+  background: var(--hero-grad) !important;
+  color: var(--text-light) !important;
+  border-radius: 18px !important;
+  padding: 22px 18px !important;
+  margin-bottom: 18px !important;
+  text-align: center !important;
+  border: 1.5px solid var(--gold-accent) !important;
+  box-shadow: 0 8px 24px rgba(14, 22, 17, 0.25), inset 0 0 0 1px rgba(255, 248, 220, 0.18) !important;
 }
 
 header h1,
@@ -193,7 +185,7 @@ header p,
   font-weight: 600;
 }
 
-/* 4. КАРТОЧКИ, ПАНЕЛИ И СПИСКИ ГЛАВ */
+/* Карточки, панели и списки глав */
 .modules-list,
 .chapter-list,
 .chapters-list,
@@ -228,7 +220,6 @@ header p,
   box-shadow: 0 4px 14px rgba(14, 22, 17, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
-/* Внутри flex-списков убираем лишний внешний отступ снизу */
 .chapter-list > *,
 .chapters-list > *,
 .modules-list > *,
@@ -236,7 +227,6 @@ header p,
   margin-bottom: 0;
 }
 
-/* В Фикх аль-Ибада #menu-screen — это обёртка списка, ей фон не нужен */
 #menu-screen.card {
   background: transparent;
   border: none;
@@ -244,7 +234,7 @@ header p,
   padding: 0;
 }
 
-/* 5. КНОПКИ И СЕТКА ДЕЙСТВИЙ (ОДИНОКАЯ КНОПКА ТЯНЕТСЯ НА 100%, ПАРА — 50/50) */
+/* Кнопки и сетка действий (одинокая кнопка — 100%, пара — 50/50) */
 .chapter-actions,
 .card-actions {
   display: grid;
@@ -285,14 +275,6 @@ header p,
   border-color: var(--primary);
 }
 
-.btn-primary:hover,
-.btn-test:hover,
-.btn-exam:hover,
-.btn-final:hover,
-.btn-start:hover {
-  background-color: var(--primary-hover);
-}
-
 .btn-cheat,
 .btn-secondary,
 .btn-outline {
@@ -301,13 +283,7 @@ header p,
   border-color: var(--border-color);
 }
 
-.btn-cheat:hover,
-.btn-secondary:hover,
-.btn-outline:hover {
-  background-color: #C7D6C9;
-}
-
-/* 6. ТЕСТЫ: ВАРИАНТЫ ОТВЕТОВ И РАЗБОР */
+/* Тесты: варианты ответов и разбор */
 .options-list,
 .options {
   display: flex;
@@ -327,12 +303,6 @@ header p,
   font-size: 15px;
   line-height: 1.45;
   cursor: pointer;
-}
-
-.option-btn:hover:not(:disabled),
-.opt-btn:hover:not(:disabled) {
-  border-color: var(--primary);
-  background-color: var(--soft-bg);
 }
 
 .option-btn.correct,
@@ -361,7 +331,7 @@ header p,
   color: var(--text-main);
 }
 
-/* 7. МОДАЛЬНЫЕ ОКНА ШПАРГАЛОК (ПОЛНОЕ ПЕРЕКРЫТИЕ ЭКРАНА) */
+/* Модальные окна шпаргалок */
 .modal-overlay,
 .modal-backdrop {
   position: fixed;
@@ -395,7 +365,7 @@ header p,
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
 }
 
-/* 8. СПЕЦИФИЧЕСКИЕ БЛОКИ (ХАДИСЫ, КОРАН, АРАБСКИЙ ТЕКСТ) */
+/* Специфические блоки */
 .layout-grid {
   display: flex;
   flex-direction: column;
@@ -428,7 +398,6 @@ audio {
   width: 100%;
 }
 
-/* Скрытие старых переключателей темы */
 #themeToggle,
 #theme-btn,
 #themeToggleBtn,
@@ -436,30 +405,5 @@ audio {
 .theme-btn,
 .btn-theme,
 button[onclick*="toggleTheme"] {
-  display: none !important;
-}
-/* 1. Возвращаем золотую каёмку шапкам ВСЕХ курсов (перекрываем внутренний <style> в Арабском и др.) */
-header,
-.header,
-.hero,
-.main-hero,
-.course-hero,
-.hero-banner,
-.hero-card,
-.course-header,
-.page-header,
-.main-header,
-.banner,
-.top-card {
-  border: 1.5px solid var(--gold-accent) !important;
-}
-
-/* 2. Убираем пустое всплывающее окно при входе в Таджвид и другие разделы со style="display: none" */
-.modal-overlay[style*="display: none"],
-.modal-overlay[style*="display:none"],
-.modal-backdrop[style*="display: none"],
-.modal-backdrop[style*="display:none"],
-[style*="display: none"],
-[style*="display:none"] {
   display: none !important;
 }
