@@ -232,13 +232,24 @@
           var raw = questionsArr[i];
           var rawCorrect = (raw.correct !== undefined) ? raw.correct : ((raw.ans !== undefined) ? raw.ans : ((raw.a !== undefined) ? raw.a : raw.answer));
           var optsArr = raw.options || raw.opts || new Array();
-          var finalCorrectIdx = (typeof rawCorrect === "string") ? optsArr.indexOf(rawCorrect) : rawCorrect;
+          var finalCorrectIdx = 0;
+
+          if (typeof rawCorrect === "number") {
+            finalCorrectIdx = rawCorrect;
+          } else if (typeof rawCorrect === "string") {
+            if (/^\d+$/.test(rawCorrect.trim())) {
+              finalCorrectIdx = parseInt(rawCorrect.trim(), 10);
+            } else {
+              var foundIdx = optsArr.indexOf(rawCorrect);
+              finalCorrectIdx = foundIdx >= 0 ? foundIdx : 0;
+            }
+          }
 
           window.AQEEDAH_DATA.questions.push({
             chapter: chId,
             question: raw.question || raw.q || "",
             options: optsArr,
-            correct: finalCorrectIdx >= 0 ? finalCorrectIdx : 0,
+            correct: finalCorrectIdx,
             explanation: raw.explanation || raw.exp || "",
             source: raw.source || raw.src || ""
           });
