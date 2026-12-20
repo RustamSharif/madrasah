@@ -220,10 +220,10 @@ header p,
   box-shadow: 0 4px 14px rgba(14, 22, 17, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
-.chapter-list > *,
-.chapters-list > *,
-.modules-list > *,
-.courses-list > * {
+.chapter-list>*,
+.chapters-list>*,
+.modules-list>*,
+.courses-list>* {
   margin-bottom: 0;
 }
 
@@ -373,7 +373,7 @@ header p,
   width: 100%;
 }
 
-.layout-grid > div,
+.layout-grid>div,
 .hadith-list,
 #hadithList {
   width: 100%;
@@ -407,6 +407,7 @@ audio {
 button[onclick*="toggleTheme"] {
   display: none !important;
 }
+
 /* ==========================================================================
    ФИНАЛЬНЫЕ ПРАВКИ ДЛЯ ТАДЖВИДА И ФИКХ АЛЬ-ИБАДА (В КОНЕЦ style.css)
    ========================================================================== */
@@ -485,6 +486,7 @@ button[onclick*="toggleTheme"] {
 .quiz-footer .btn {
   width: auto;
 }
+
 /* ==========================================================================
    ЕДИНООБРАЗИЕ КАРТОЧЕК И ВЕРХНИХ КНОПОК НАВИГАЦИИ (АРАБСКИЙ И ДР.)
    ========================================================================== */
@@ -533,6 +535,7 @@ button[onclick*="toggleTheme"] {
   justify-content: center !important;
   flex: 0 0 auto !important;
 }
+
 /* ==========================================================================
    ФИКС ВЕРХНЕЙ ПАНЕЛИ НАВИГАЦИИ (УБИРАЕМ ЗАЛИПАНИЕ КНОПКИ И ВЫРАВНИВАЕМ ШИРИНУ)
    ========================================================================== */
@@ -545,7 +548,7 @@ button[onclick*="toggleTheme"] {
 }
 
 /* 2. Прижимаем правый элемент (Пройдено / Тест / Шпаргалка) строго к правому краю */
-.top-nav > *:last-child {
+.top-nav>*:last-child {
   margin-left: auto !important;
 }
 
@@ -561,11 +564,11 @@ button[onclick*="toggleTheme"] {
   font-size: 13.5px !important;
   justify-content: center !important;
 }
-/* ==========================================================================
-   ЕДИНЫЙ ФОН С АРАБСКИМИ ЗВЁЗДАМИ, ОКАНТОВКА КНОПКИ «ТЕСТ» И ШИРИНА ПЛАШЕК
-   ========================================================================== */
 
-/* 1. Текстура сукна + исламские 8-конечные звёзды (как в Фикх аль-Ибада) */
+/* ==========================================================================
+   ФИНАЛЬНЫЕ ШТРИХИ: ФОН СО ЗВЁЗДОЧКАМИ И БЕЛЫЙ ОБОДОК КНОПКИ «ТЕСТ»
+   ========================================================================== */
+/* 1. Текстура сукна + исламские 8-конечные звёзды для ВСЕГО приложения */
 html,
 body {
   background-color: #364B3D !important;
@@ -573,11 +576,11 @@ body {
   background-repeat: repeat !important;
 }
 
-/* 2. Одинаковая ширина ЛЮБЫХ двух крайних плашек/кнопок в верхней панели (.top-nav) */
-html body .top-nav > *:first-child,
-html body .top-nav > *:last-child:not(.hidden),
-html body .top-bar > *:first-child,
-html body .top-bar > *:last-child:not(.hidden) {
+/* 2. Одинаковая ширина капсул в верхней панели (.top-nav) */
+html body .top-nav>*:first-child,
+html body .top-nav>*:last-child:not(.hidden),
+html body .top-bar>*:first-child,
+html body .top-bar>*:last-child:not(.hidden) {
   width: 148px !important;
   min-width: 148px !important;
   max-width: 148px !important;
@@ -594,9 +597,12 @@ html body .top-bar > *:last-child:not(.hidden) {
   box-sizing: border-box !important;
 }
 
-/* 3. Чёткая светлая окантовка для зелёной кнопки «Тест» в правом верхнем углу */
+/* 3. Чёткий светлый ободок для зелёной кнопки «Тест» наверху (в Арабском, Таджвиде и др.) */
 html body .top-nav .btn-primary:not(.hidden),
-html body .top-nav button.btn-primary:not(.hidden) {
+html body .top-nav .btn-test:not(.hidden),
+html body .top-nav button.btn-primary:not(.hidden),
+html body .top-nav button.btn-test:not(.hidden),
+html body #top-right-btn.btn-primary:not(.hidden) {
   border: 1.5px solid #E5ECE6 !important;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3) !important;
 }
