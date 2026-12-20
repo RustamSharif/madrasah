@@ -356,3 +356,85 @@ html body .modal-overlay,
 html body #cheatModal {
   position: fixed !important;
   top: 0 !important;
+/* ==========================================================================
+   ФИКСЫ МОДАЛЬНЫХ ОКОН, ЭКРАНОВ И КНОПОК (ДОБАВИТЬ В КОНЕЦ style.css)
+   ========================================================================== */
+
+/* 1. Полноценное перекрытие фона для модальных окон (Сподвижники, Усуль аль-Фикх, Таджвид) */
+html body .modal-backdrop,
+html body .modal-overlay,
+html body #cheatModal,
+html body #modalOverlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(14, 22, 17, 0.78) !important;
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+  z-index: 9999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  box-sizing: border-box !important;
+}
+
+/* Возвращаем скрытие для закрытых модальных окон */
+html body .modal-backdrop.hidden,
+html body .modal-overlay.hidden,
+html body .modal-backdrop[style*="display: none"],
+html body .modal-backdrop[style*="display:none"],
+html body .modal-overlay[style*="display: none"],
+html body .modal-overlay[style*="display:none"],
+html body #cheatModal.hidden,
+html body #cheatModal[style*="display: none"],
+html body #cheatModal[style*="display:none"] {
+  display: none !important;
+}
+
+/* Непрозрачный фон и чёткие границы для самой карточки внутри модалки */
+html body .modal-card,
+html body .modal-box,
+html body .modal-content {
+  position: relative !important;
+  z-index: 10000 !important;
+  background-color: #E5ECE6 !important;
+  color: #1A281F !important;
+  border: 1.5px solid #D4AF37 !important;
+  border-radius: 16px !important;
+  padding: 18px !important;
+  width: 100% !important;
+  max-width: 660px !important;
+  max-height: 85vh !important;
+  overflow-y: auto !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* 2. Фикс для «Исламского вероубеждения» (Акида) и вкладок/экранов без inline-стилей */
+html body .screen:not(.active),
+html body .view:not(.active),
+html body .tab-content:not(.active),
+html body .page-section:not(.active) {
+  display: none !important;
+}
+
+/* 3. Кнопка «Читать и слушать» на всю ширину в разделе «Избранные суры» (если она одна в блоке) */
+html body .chapter-actions:has(> :only-child),
+html body .card-actions:has(> :only-child),
+html body .surah-actions {
+  display: flex !important;
+  grid-template-columns: 1fr !important;
+  width: 100% !important;
+}
+
+html body .chapter-actions > :only-child,
+html body .card-actions > :only-child,
+html body .surah-actions button,
+html body .surah-actions .btn {
+  width: 100% !important;
+  flex: 1 1 100% !important;
+}
