@@ -43,7 +43,7 @@ html body .wrap {
   box-sizing: border-box !important;
 }
 
-/* Единая кнопка "Назад" для любых курсов */
+/* Единая кнопка "Назад" */
 html body .top-nav,
 html body .top-bar,
 html body .topbar {
@@ -52,7 +52,6 @@ html body .topbar {
   align-items: center !important;
   margin-bottom: 14px !important;
   gap: 10px !important;
-  width: 100% !important;
 }
 
 html body a[href*="index.html"],
@@ -153,83 +152,62 @@ html body .stats-bar span {
   font-weight: 600 !important;
 }
 
-/* Убираем общую белую подложку в Фикх аль-Ибада и Сире */
-html body #menu-screen.card,
-html body #catalogView,
-html body .courses-list,
-html body .modules-list,
-html body .chapters-grid,
-html body .chapter-list,
-html body .cards-list {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
-  width: 100% !important;
-  max-width: 100% !important;
+/* В Фикх аль-Ибада убираем только фон у #menu-screen, НЕ трогая его display (чтобы тест мог его скрывать!) */
+html body #menu-screen.card {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
   padding: 0 !important;
-  margin: 0 !important;
 }
 
-/* Единые широкие белые капсулы для всех курсов и глав (включая Сиру и Фикх аль-Ибада) */
-html body .card,
-html body .panel,
-html body .panel-card,
-html body .quiz-box,
-html body .cheat-card,
-html body .sheet-card,
-html body .result-card,
-html body .summary-card,
-html body .exam-card,
-html body .chapter-card,
+/* Ширина карточек в Сире, Фикхе и остальных курсах */
+html body .modules-list,
+html body .chapter-list,
+html body .chapters-grid,
+html body .courses-list {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
 html body .module-card,
-html body .lesson-card,
+html body .chapter-card,
+html body .chapter-row,
 html body .course-card,
-html body .chapter-row {
+html body .card,
+html body .panel-card,
+html body .quiz-box {
   width: 100% !important;
   max-width: 100% !important;
   margin-left: 0 !important;
   margin-right: 0 !important;
   box-sizing: border-box !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
   background: var(--card-bg) !important;
   color: var(--text-main) !important;
   border: 1px solid rgba(212, 175, 55, 0.45) !important;
   border-radius: 16px !important;
   padding: 16px !important;
   margin-bottom: 14px !important;
-  height: auto !important;
-  min-height: 0 !important;
   box-shadow: 0 4px 14px rgba(14, 22, 17, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
 }
 
-/* Исключение для главной страницы: карточка курса с иконкой слева в строку */
-html body .courses-list .course-card {
-  flex-direction: row !important;
-  align-items: center !important;
-  gap: 14px !important;
+/* Сброс display для скрытых экранов тестов и шпаргалок */
+html body .hidden,
+html body [style*="display: none"],
+html body [style*="display:none"] {
+  display: none !important;
 }
 
-/* Исправляем сетку и сдвиг вправо в разделе «40 хадисов Ан-Науауи» */
+/* Исправляем сетку в «40 хадисов Ан-Науауи» без поломки внутренних блоков */
 html body .layout-grid {
   display: flex !important;
   flex-direction: column !important;
   width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
   gap: 14px !important;
 }
 
 html body .layout-grid > div,
 html body .hadith-list,
-html body #hadithList,
-html body .chapter-tabs,
-html body #chapterTabs {
+html body #hadithList {
   width: 100% !important;
   max-width: 100% !important;
   margin-left: 0 !important;
@@ -237,42 +215,15 @@ html body #chapterTabs {
   padding-left: 0 !important;
   padding-right: 0 !important;
   list-style: none !important;
-  box-sizing: border-box !important;
 }
 
-html body .chapter-info,
-html body .module-top {
-  flex: none !important;
-  width: 100% !important;
-  margin-bottom: 12px !important;
-}
-
-html body .chapter-title,
-html body .module-title {
-  font-size: 16.5px !important;
-  font-weight: 700 !important;
-  color: var(--text-main) !important;
-  margin: 4px 0 !important;
-}
-
-html body .chapter-meta,
-html body .module-desc {
-  font-size: 13px !important;
-  color: var(--text-muted) !important;
-}
-
-/* Кнопки 50 на 50 во всех курсах */
+/* Кнопки 50 на 50 */
 html body .chapter-actions,
 html body .card-actions {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
   gap: 10px !important;
   width: 100% !important;
-}
-
-html body .chapter-actions.single,
-html body .card-actions.single {
-  grid-template-columns: 1fr !important;
 }
 
 html body .btn {
@@ -287,7 +238,6 @@ html body .btn {
   cursor: pointer !important;
   border: 1px solid transparent !important;
   width: 100% !important;
-  box-sizing: border-box !important;
 }
 
 html body .btn-primary,
@@ -306,24 +256,10 @@ html body .btn-outline {
   border-color: var(--border-color) !important;
 }
 
-/* Скрытие модальных окон до нажатия кнопки */
-html body .modal-backdrop[style*="display: none"],
-html body .modal-overlay[style*="display: none"],
-html body .modal-overlay:not([style*="display: flex"]):not([style*="display: block"]),
-html body .hidden {
-  display: none !important;
-}
-
-html body .modal-overlay[style*="display: flex"],
-html body .modal-backdrop:not(.hidden) {
-  display: flex !important;
-  position: fixed !important;
-  inset: 0 !important;
-  background: rgba(14, 22, 17, 0.72) !important;
-  z-index: 9999 !important;
+/* Аккуратные отступы у модального окна шпаргалки (для Истории сподвижников и др.) */
+html body .modal-backdrop,
+html body .modal-overlay {
   padding: 16px !important;
-  align-items: center !important;
-  justify-content: center !important;
 }
 
 html body .modal-card,
@@ -333,57 +269,25 @@ html body .modal-box {
   border: 1.5px solid var(--gold-accent) !important;
   border-radius: 16px !important;
   width: 100% !important;
-  max-width: 680px !important;
-  max-height: 85vh !important;
+  max-width: 660px !important;
+  max-height: 84vh !important;
   overflow-y: auto !important;
+  margin: 0 auto !important;
 }
 
-/* Варианты ответов */
-html body .option-btn,
-html body .opt-btn {
-  width: 100% !important;
-  text-align: left !important;
-  padding: 12px 14px !important;
-  border-radius: 12px !important;
-  background: var(--item-bg) !important;
-  border: 1px solid var(--border-color) !important;
-  color: var(--text-main) !important;
-  font-size: 15px !important;
-  cursor: pointer !important;
-}
-
-html body .option-btn.correct,
-html body .opt-btn.correct {
-background: #C7DCF9 !important;
-border-color: #4D93C5 !important;
-color: #16301B !important;
-font-weight: 600 !important;
-}
-html body .option-btn.wrong,
-html body .opt-btn.wrong {
-background: #EBCECA !important;
-border-color: #C27B72 !important;
-color: #421814 !important;
-}
 /* Верхняя плашка с басмалой */
 html body .id-bar {
-width: 100% !important;
-box-sizing: border-box !important;
-border: 1.5px solid var(--gold-accent) !important;
-background: linear-gradient(180deg, #F8FBF8 0%, #E5ECE6 100%) !important;
-box-shadow: 0 3px 10px rgba(14, 22, 17, 0.08) !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  border: 1.5px solid var(--gold-accent) !important;
+  background: linear-gradient(180deg, #F8FBF8 0%, #E5ECE6 100%) !important;
+  box-shadow: 0 3px 10px rgba(14, 22, 17, 0.08) !important;
 }
-/* Скрытие старых переключателей темы /
+
+/* Скрытие старых переключателей темы */
 #themeToggle,
 .theme-toggle,
 .theme-btn,
-button[onclick="toggleTheme"] {
-display: none !important;
-}
-/* Скрываем лишнюю басмалу внутри шапок разделов (остаётся только главная басмала наверху) */
-.course-header .bismillah,
-.header .bismillah,
-.hero .bismillah,
-.bismillah-title {
+button[onclick*="toggleTheme"] {
   display: none !important;
 }
