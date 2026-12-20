@@ -234,7 +234,7 @@
             chapter: chId,
             question: raw.question || raw.q || "",
             options: raw.options || raw.opts || new Array(),
-            correct: (raw.correct !== undefined) ? raw.correct : raw.ans,
+            correct: (raw.correct !== undefined) ? raw.correct : ((raw.ans !== undefined) ? raw.ans : raw.a),
             explanation: raw.explanation || raw.exp || "",
             source: raw.source || raw.src || ""
           });
