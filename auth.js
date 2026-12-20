@@ -1,9 +1,11 @@
 (function () {
-    // ЕДИНАЯ ВЕРСИЯ ПРИЛОЖЕНИЯ (меняйте только эту строку при обновлениях)
-  var APP_VERSION = "2026.12.20.1";
+  // ЕДИНАЯ ВЕРСИЯ ПРИЛОЖЕНИЯ (меняйте только эту строку при обновлениях дизайна/кода)
+  var APP_VERSION = "2026.12.20.2";
+
+  var REGISTRATION_BOT = "madrasah_support_bot";
+  var TG_BASE = ["https:", "", "t.me"].join("/");
 
   // 1. Автоматически обновляем версию style.css на любой открытой странице
-  // (отвязываемся от старых ?v=20261221 в HTML-файлах)
   function forceFreshStyles() {
     var links = document.querySelectorAll('link[rel="stylesheet"]');
     for (var i = 0; i < links.length; i++) {
@@ -19,14 +21,13 @@
   }
   forceFreshStyles();
 
-  // 2. Жёсткий сброс кэша браузера (Яндекс, Chrome, Telegram WebView) при смене версии
+  // 2. Жёсткий сброс кэша во всех вкладках (Яндекс, Chrome, Telegram) при смене версии
   (function checkAppVersionAndPurgeCache() {
     try {
       var savedVer = localStorage.getItem("madrasah_app_version");
       if (savedVer !== APP_VERSION) {
         localStorage.setItem("madrasah_app_version", APP_VERSION);
 
-        // Удаляем все кэши Service Worker в браузере
         if ("caches" in window) {
           caches.keys().then(function (names) {
             for (var i = 0; i < names.length; i++) {
@@ -35,7 +36,6 @@
           });
         }
 
-        // Принудительно обновляем сам Service Worker
         if ("serviceWorker" in navigator) {
           navigator.serviceWorker.getRegistrations().then(function (regs) {
             for (var j = 0; j < regs.length; j++) {
@@ -44,16 +44,12 @@
           });
         }
 
-        // Если это не самый первый заход пользователя — перезагружаем страницу с сервера
         if (savedVer !== null) {
-          window.location.reload(true);
+          window.location.reload();
         }
       }
     } catch (e) {}
   })();
-
-  var REGISTRATION_BOT = "madrasah_support_bot";
-  var TG_BASE = ["https:", "", "t.me"].join("/");
 
   function isAndroidApp() {
     try {
@@ -70,7 +66,7 @@
     if (isAndroidApp()) return;
     if ("serviceWorker" in navigator) {
       var isSubfolder = /\/(adab|aqeedah|arabic|fiqh|fiqh_extra|nawawi|quran|sahaba|sira|tajweed|usul_fiqh)\//i.test(window.location.pathname);
-      var swPath = isSubfolder ? "../sw.js" : "./sw.js";
+      var swPath = (isSubfolder ? "../sw.js" : "./sw.js") + "?v=" + APP_VERSION;
       navigator.serviceWorker.register(swPath).catch(function () {});
     }
   }
@@ -94,7 +90,7 @@
         'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ' +
         '</div>';
     } else {
-      // На внутренних страницах курсов (Акида, Арабский) убираем дублирующую басмалу из шапки
+      // На внутренних страницах курсов убираем дублирующую басмалу из шапки
       var headerNodes = document.querySelectorAll("header div, header p, .header div, .header p, .hero div, .hero p, .course-header div, .course-header p");
       for (var k = 0; k < headerNodes.length; k++) {
         var txt = headerNodes[k].textContent.trim();
