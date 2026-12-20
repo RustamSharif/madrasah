@@ -438,3 +438,28 @@ audio {
 button[onclick*="toggleTheme"] {
   display: none !important;
 }
+/* 1. Возвращаем золотую каёмку шапкам ВСЕХ курсов (перекрываем внутренний <style> в Арабском и др.) */
+header,
+.header,
+.hero,
+.main-hero,
+.course-hero,
+.hero-banner,
+.hero-card,
+.course-header,
+.page-header,
+.main-header,
+.banner,
+.top-card {
+  border: 1.5px solid var(--gold-accent) !important;
+}
+
+/* 2. Убираем пустое всплывающее окно при входе в Таджвид и другие разделы со style="display: none" */
+.modal-overlay[style*="display: none"],
+.modal-overlay[style*="display:none"],
+.modal-backdrop[style*="display: none"],
+.modal-backdrop[style*="display:none"],
+[style*="display: none"],
+[style*="display:none"] {
+  display: none !important;
+}
