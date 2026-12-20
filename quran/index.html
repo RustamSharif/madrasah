@@ -81,7 +81,7 @@
         </div>
         <div class="audio-bar-btns">
           <button class="audio-ctrl-btn" id="playAllBtn" onclick="togglePlayAll()">▶ Слушать подряд</button>
-          <button class="audio-ctrl-btn secondary" id="loopBtn" onclick="toggleLoopAyah()">🔁 Повтор аята: Выкл</button>
+          <button class="audio-ctrl-btn secondary" id="loopBtn" onclick="toggleLoopAyah()">🔁 Повтор: Выкл</button>
           <button class="audio-ctrl-btn secondary" onclick="stopAudio()">⏹ Стоп</button>
         </div>
       </div>
@@ -249,7 +249,7 @@
       isLoopSingle = !isLoopSingle;
       const btn = document.getElementById("loopBtn");
       if (btn) {
-        btn.textContent = isLoopSingle ? "🔁 Повтор аята: Вкл" : "🔁 Повтор аята: Выкл";
+        btn.textContent = isLoopSingle ? "🔁 Повтор: Вкл" : "🔁 Повтор: Выкл";
         btn.classList.toggle("active-loop", isLoopSingle);
       }
     }
