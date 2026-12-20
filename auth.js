@@ -1,4 +1,3 @@
-
 (function () {
   var REGISTRATION_BOT = "madrasah_support_bot";
   var TG_BASE = ["https:", "", "t.me"].join("/");
