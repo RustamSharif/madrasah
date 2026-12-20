@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8,6 +9,21 @@
   <link rel="stylesheet" href="../style.css?v=20261221">
   <script src="../auth.js?v=20261204"></script>
   <style>
+    .top-progress-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 20px;
+      background-color: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
     .chapter-card-top {
       display: flex;
       align-items: flex-start;
@@ -109,341 +125,392 @@
     }
   </style>
 </head>
+
 <body>
 
-<div class="container">
-  <!-- Единая верхняя навигация (как в Арабском языке) -->
-  <div class="top-nav">
-    <a href="../index.html" id="top-left-btn" class="back-btn">Назад</a>
-    <span class="stat-pill" id="top-progress-pill" style="background:var(--card-bg);color:var(--text-main);border-color:var(--border-color);">Пройдено: 0 / 10</span>
-    <button type="button" id="top-right-btn" class="btn btn-primary hidden" style="width:auto;"></button>
-  </div>
-
-  <!-- Шапка курса (видна только в главном списке глав) -->
-  <div class="course-header" id="course-header">
-    <h1>Таджвид</h1>
-    <p>Правила чтения Священного Корана (риуаят Хафс ан Асым)</p>
-    <div class="stats-bar">
-      <span class="stat-pill">10 глав</span>
-      <span class="stat-pill">10 шпаргалок</span>
-      <span class="stat-pill" id="total-q-pill">150 вопросов</span>
+  <div class="container">
+    <div class="top-nav">
+      <a href="../index.html" id="top-left-btn" class="back-btn">Назад</a>
+      <span class="top-progress-pill" id="top-progress-pill">Пройдено: 0 / 10</span>
+      <button type="button" id="top-right-btn" class="btn btn-primary hidden"></button>
     </div>
-  </div>
 
-  <!-- 1. Главное меню глав -->
-  <div id="menu-screen">
-    <div class="chapter-list" id="chapter-list"></div>
+    <div class="course-header" id="course-header">
+      <h1>Таджвид</h1>
+      <p>Правила чтения Священного Корана (риуаят Хафс ан Асым)</p>
+      <div class="stats-bar">
+        <span class="stat-pill">10 глав</span>
+        <span class="stat-pill">10 шпаргалок</span>
+        <span class="stat-pill" id="total-q-pill">150 вопросов</span>
+      </div>
+    </div>
 
-    <div class="exam-card" style="text-align:center; margin-top:14px;">
-      <h3 style="margin:0 0 6px; color:var(--primary);">🎓 Итоговый зачёт по курсу (40 вопросов)</h3>
-      <p style="margin:0 0 14px; font-size:13.5px; color:var(--text-muted);">
-        Случайная выборка из всех 10 глав курса: махрадж, сыфаты, правила нун и мим сакина, мадд и уакф.
-      </p>
-      <button class="btn btn-primary" onclick="startFinalExam()">📝 Начать итоговый зачёт</button>
+    <div id="menu-screen">
+      <div class="chapter-list" id="chapter-list"></div>
+      <div class="exam-card" style="text-align:center; margin-top:14px;">
+        <h3 style="margin:0 0 6px; color:var(--primary);">🎓 Итоговый зачёт по курсу (40 вопросов)</h3>
+        <p style="margin:0 0 14px; font-size:13.5px; color:var(--text-muted);">
+          Случайная выборка из всех 10 глав курса: махрадж, сыфаты, правила нун и мим сакина, мадд и уакф.
+        </p>
+        <button class="btn btn-primary" onclick="startFinalExam()">📝 Начать итоговый зачёт</button>
+      </div>
     </div>
-  </div>
 
-  <!-- 2. Экран конспекта-шпаргалки (как в Арабском языке) -->
-  <div id="cheat-screen" class="panel hidden">
-    <div class="cheat-body" id="cheat-body"></div>
-    <div class="chapter-actions" style="margin-top:18px;">
-      <button type="button" class="btn btn-outline" onclick="returnToMenu()">Назад</button>
-      <button type="button" class="btn btn-primary" id="cheat-bottom-test-btn">📝 Пройти тест</button>
+    <div id="cheat-screen" class="panel hidden">
+      <div class="cheat-body" id="cheat-body"></div>
+      <div class="chapter-actions" style="margin-top:18px;">
+        <button type="button" class="btn btn-outline" onclick="returnToMenu()">Назад</button>
+        <button type="button" class="btn btn-primary" id="cheat-bottom-test-btn">📝 Пройти тест</button>
+      </div>
     </div>
-  </div>
 
-  <!-- 3. Экран прохождения теста -->
-  <div id="quiz-screen" class="panel hidden">
-    <div class="quiz-subbar">
-      <span id="quiz-chapter-label">Глава 1</span>
-      <span id="progress-text">Вопрос 1 из 15</span>
+    <div id="quiz-screen" class="panel hidden">
+      <div class="quiz-subbar">
+        <span id="quiz-chapter-label">Глава 1</span>
+        <span id="progress-text">Вопрос 1 из 15</span>
+      </div>
+      <div class="topic-badge" id="q-topic"></div>
+      <div class="question-text" id="q-text"></div>
+      <div class="options-list" id="q-options"></div>
+      <div class="explanation-box hidden" id="q-explanation">
+        <div id="q-exp-text"></div>
+        <span style="display:block; font-size:12.5px; color:var(--text-muted); margin-top:6px; font-style:italic;"
+          id="q-source"></span>
+      </div>
+      <div class="quiz-footer">
+        <span style="font-weight:600; font-size:13.5px; color:var(--text-muted);" id="score-live">Правильно: 0</span>
+        <button class="btn btn-primary hidden" id="next-btn" onclick="nextQuestion()">Следующий вопрос</button>
+      </div>
     </div>
-    <div class="topic-badge" id="q-topic"></div>
-    <div class="question-text" id="q-text"></div>
-    <div class="options-list" id="q-options"></div>
-    <div class="explanation-box hidden" id="q-explanation">
-      <div id="q-exp-text"></div>
-      <span style="display:block; font-size:12.5px; color:var(--text-muted); margin-top:6px; font-style:italic;" id="q-source"></span>
-    </div>
-    <div class="quiz-footer">
-      <span style="font-weight:600; font-size:13.5px; color:var(--text-muted);" id="score-live">Правильно: 0</span>
-      <button class="btn btn-primary hidden" id="next-btn" onclick="nextQuestion()">Следующий вопрос</button>
-    </div>
-  </div>
 
-  <!-- 4. Экран результатов -->
-  <div id="result-screen" class="panel hidden">
-    <div class="result-box">
-      <h2 id="res-title" style="margin:0 0 6px;">Тест завершён!</h2>
-      <div class="result-percent" id="res-percent">0%</div>
-      <p id="res-details" style="font-size:16px; font-weight:600; margin:6px 0;"></p>
-      <p id="res-msg" style="color:var(--text-muted); margin-bottom:18px; font-size:14px;"></p>
-      <div class="chapter-actions">
-        <button class="btn btn-outline" onclick="returnToMenu()">К списку глав</button>
-        <button class="btn btn-primary" onclick="restartCurrentQuiz()">Пройти ещё раз</button>
+    <div id="result-screen" class="panel hidden">
+      <div class="result-box">
+        <h2 id="res-title" style="margin:0 0 6px;">Тест завершён!</h2>
+        <div class="result-percent" id="res-percent">0%</div>
+        <p id="res-details" style="font-size:16px; font-weight:600; margin:6px 0;"></p>
+        <p id="res-msg" style="color:var(--text-muted); margin-bottom:18px; font-size:14px;"></p>
+        <div class="chapter-actions">
+          <button class="btn btn-outline" onclick="returnToMenu()">К списку глав</button>
+          <button class="btn btn-primary" onclick="restartCurrentQuiz()">Пройти ещё раз</button>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<script>
-  window.TAJWEED_DATA = { cheatsheets: {}, questions: [] };
-</script>
-<script src="tajweed_part1.js"></script>
-<script src="tajweed_part2.js"></script>
-<script src="tajweed_part3a.js"></script>
-<script src="tajweed_part3b.js"></script>
-<script src="tajweed_part3c.js"></script>
+  <script>
+    window.TAJWEED_DATA = { cheatsheets: {}, questions: [] };
+  </script>
+  <script src="tajweed_part1.js"></script>
+  <script src="tajweed_part2.js"></script>
+  <script src="tajweed_part3a.js"></script>
+  <script src="tajweed_part3b.js"></script>
+  <script src="tajweed_part3c.js"></script>
 
-<script>
-  const CHAPTERS = [
-    { num: 1,  id: "Введение", title: "Введение в таджвид, Истиаза и Басмаля" },
-    { num: 2,  id: "Махрадж 1", title: "Махрадж (часть 1): Аль-Джауф, Аль-Хальк и корень языка" },
-    { num: 3,  id: "Махрадж 2", title: "Махрадж (часть 2): Язык, губы и Аль-Хайшум" },
-    { num: 4,  id: "Сыфаты", title: "Сыфаты (качества арабских букв)" },
-    { num: 5,  id: "Нун сакина", title: "Правила Нун сакина и Танвина (Изхар, Идгам, Икляб, Ихфа)" },
-    { num: 6,  id: "Мим сакина", title: "Правила Мим сакина и удвоенных Нун и Мим (Гунна)" },
-    { num: 7,  id: "Мадд", title: "Правила Мадд (естественное и производные удлинения)" },
-    { num: 8,  id: "Тафхим и Таркик", title: "Твёрдость и мягкость (правила букв Ра, Лям и Алиф)" },
-    { num: 9,  id: "Виды Идгама", title: "Виды Идгама и Лям аль-Та'риф (Шамсия и Камария)" },
-    { num: 10, id: "Уакф и Хамза", title: "Правила остановки (Уакф), знаки в мусхафе и Хамзатуль-уасль" }
-  ];
+  <script>
+    const CHAPTERS = [
+      { num: 1, id: "Введение", title: "Введение в таджвид, Истиаза и Басмаля" },
+      { num: 2, id: "Махрадж 1", title: "Махрадж (часть 1): Аль-Джауф, Аль-Хальк и корень языка" },
+      { num: 3, id: "Махрадж 2", title: "Махрадж (часть 2): Язык, губы и Аль-Хайшум" },
+      { num: 4, id: "Сыфаты", title: "Сыфаты (качества арабских букв)" },
+      { num: 5, id: "Нун сакина", title: "Правила Нун сакина и Танвина (Изхар, Идгам, Икляб, Ихфа)" },
+      { num: 6, id: "Мим сакина", title: "Правила Мим сакина и удвоенных Нун и Мим (Гунна)" },
+      { num: 7, id: "Мадд", title: "Правила Мадд (естественное и производные удлинения)" },
+      { num: 8, id: "Тафхим и Таркик", title: "Твёрдость и мягкость (правила букв Ра, Лям и Алиф)" },
+      { num: 9, id: "Виды Идгама", title: "Виды Идгама и Лям аль-Та'риф (Шамсия и Камария)" },
+      { num: 10, id: "Уакф и Хамза", title: "Правила остановки (Уакф), знаки в мусхафе и Хамзатуль-уасль" }
+    ];
 
-  let currentChapter = null;
-  let isFinalExam = false;
-  let currentQuestions = [];
-  let currentIndex = 0;
-  let score = 0;
-  let slotCursor = 0;
+    let currentChapter = null;
+    let isFinalExam = false;
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let slotCursor = 0;
 
-  function buildBalancedOptions(q) {
-    const opts = Array.isArray(q.options) ? q.options : [];
-    const items = opts.map((text, idx) => ({
-      text: text,
-      isCorrect: idx === q.correct
-    }));
-    const correctItem = items.find(x => x.isCorrect) || items[0];
-    const wrongItems = items.filter(x => !x.isCorrect);
-    for (let i = wrongItems.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [wrongItems[i], wrongItems[j]] = [wrongItems[j], wrongItems[i]];
+    function buildBalancedOptions(q) {
+      const opts = Array.isArray(q.options) ? q.options : [];
+      const items = opts.map(function (text, idx) {
+        return { text: text, isCorrect: idx === q.correct };
+      });
+      const correctItem = items.find(function (x) { return x.isCorrect; }) || items[0];
+      const wrongItems = items.filter(function (x) { return !x.isCorrect; });
+      for (let i = wrongItems.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = wrongItems[i];
+        wrongItems[i] = wrongItems[j];
+        wrongItems[j] = tmp;
+      }
+      const targetSlot = items.length > 0 ? (slotCursor % items.length) : 0;
+      slotCursor++;
+      const result = [];
+      let wPtr = 0;
+      for (let i = 0; i < items.length; i++) {
+        if (i === targetSlot) result.push(correctItem);
+        else result.push(wrongItems[wPtr++]);
+      }
+      return result;
     }
-    const targetSlot = items.length > 0 ? (slotCursor % items.length) : 0;
-    slotCursor++;
-    const result = [];
-    let wPtr = 0;
-    for (let i = 0; i < items.length; i++) {
-      if (i === targetSlot) result.push(correctItem);
-      else result.push(wrongItems[wPtr++]);
-    }
-    return result;
-  }
 
-  function updateTopNav(mode) {
-    const leftBtn = document.getElementById("top-left-btn");
-    const progressPill = document.getElementById("top-progress-pill");
-    const rightBtn = document.getElementById("top-right-btn");
-    const header = document.getElementById("course-header");
+    function updateTopNav(mode) {
+      const leftBtn = document.getElementById("top-left-btn");
+      const progressPill = document.getElementById("top-progress-pill");
+      const rightBtn = document.getElementById("top-right-btn");
+      const header = document.getElementById("course-header");
 
-    if (mode === "menu") {
-      header.classList.remove("hidden");
-      leftBtn.href = "../index.html";
-      leftBtn.onclick = null;
-      progressPill.classList.remove("hidden");
-      rightBtn.classList.add("hidden");
-    } else if (mode === "cheat") {
-      header.classList.add("hidden");
-      leftBtn.href = "#";
-      leftBtn.onclick = function(e) { e.preventDefault(); returnToMenu(); };
-      progressPill.classList.add("hidden");
-      rightBtn.classList.remove("hidden");
-      rightBtn.className = "btn btn-primary";
-      rightBtn.innerHTML = "📝 Тест";
-      rightBtn.onclick = function() { if (currentChapter) startQuiz(currentChapter); };
-    } else if (mode === "quiz") {
-      header.classList.add("hidden");
-      leftBtn.href = "#";
-      leftBtn.onclick = function(e) { e.preventDefault(); returnToMenu(); };
-      progressPill.classList.add("hidden");
-      const hasCheat = currentChapter && window.TAJWEED_DATA.cheatsheets && window.TAJWEED_DATA.cheatsheets[currentChapter];
-      if (!isFinalExam && hasCheat) {
+      if (mode === "menu") {
+        header.classList.remove("hidden");
+        leftBtn.href = "../index.html";
+        leftBtn.onclick = null;
+        progressPill.classList.remove("hidden");
+        rightBtn.classList.add("hidden");
+      } else if (mode === "cheat") {
+        header.classList.add("hidden");
+        leftBtn.href = "#";
+        leftBtn.onclick = function (e) { e.preventDefault(); returnToMenu(); };
+        progressPill.classList.add("hidden");
         rightBtn.classList.remove("hidden");
-        rightBtn.className = "btn btn-cheat";
-        rightBtn.innerHTML = "📖 Шпаргалка";
-        rightBtn.onclick = function() { openCheat(currentChapter); };
-      } else {
+        rightBtn.className = "btn btn-primary";
+        rightBtn.innerHTML = "📝 Тест";
+        rightBtn.onclick = function () { if (currentChapter) startQuiz(currentChapter); };
+      } else if (mode === "quiz") {
+        header.classList.add("hidden");
+        leftBtn.href = "#";
+        leftBtn.onclick = function (e) { e.preventDefault(); returnToMenu(); };
+        progressPill.classList.add("hidden");
+        const hasCheat = currentChapter && window.TAJWEED_DATA.cheatsheets && window.TAJWEED_DATA.cheatsheets[currentChapter];
+        if (!isFinalExam && hasCheat) {
+          rightBtn.classList.remove("hidden");
+          rightBtn.className = "btn btn-cheat";
+          rightBtn.innerHTML = "📖 Шпаргалка";
+          rightBtn.onclick = function () { openCheat(currentChapter); };
+        } else {
+          rightBtn.classList.add("hidden");
+        }
+      } else if (mode === "result") {
+        header.classList.add("hidden");
+        leftBtn.href = "#";
+        leftBtn.onclick = function (e) { e.preventDefault(); returnToMenu(); };
+        progressPill.classList.add("hidden");
         rightBtn.classList.add("hidden");
       }
-    } else if (mode === "result") {
-      header.classList.add("hidden");
-      leftBtn.href = "#";
-leftBtn.onclick = function(e) { e.preventDefault(); returnToMenu(); };
-progressPill.classList.add("hidden");
-rightBtn.classList.add("hidden");
-}
-}
-function showScreen(screenId) {
-["menu-screen", "cheat-screen", "quiz-screen", "result-screen"].forEach(id => {
-document.getElementById(id).classList.add("hidden");
-});
-document.getElementById(screenId).classList.remove("hidden");
-window.scrollTo({ top: 0, behavior: "smooth" });
-}
-function initApp() {
-const totalQ = (window.TAJWEED_DATA && window.TAJWEED_DATA.questions) ? window.TAJWEED_DATA.questions.length : 0;
-if (totalQ > 0) {
-document.getElementById("total-q-pill").textContent = ${totalQ} вопросов;
-}
-renderMenu();
-updateTopNav("menu");
-}
-function getSavedProgress() {
-try {
-return JSON.parse(localStorage.getItem("tajweed_progress") || "{}");
-} catch (e) { return {}; }
-}
-function saveChapterProgress(chapterId, pct) {
-const prog = getSavedProgress();
-if (!prog[chapterId] || pct > prog[chapterId]) {
-prog[chapterId] = pct;
-localStorage.setItem("tajweed_progress", JSON.stringify(prog));
-}
-}
-function renderMenu() {
-const list = document.getElementById("chapter-list");
-const prog = getSavedProgress();
-const allQ = window.TAJWEED_DATA.questions || [];
-const cheats = window.TAJWEED_DATA.cheatsheets || {};
-let passedCount = 0;
-list.innerHTML = CHAPTERS.map(ch => {
-const count = allQ.filter(q => q.chapter === ch.id).length;
-const hasCheat = Boolean(cheats[ch.id]);
-const bestPct = prog[ch.id];
-if (bestPct !== undefined && bestPct >= 70) passedCount++;
-return <div class="chapter-row"> <div class="chapter-card-top"> <span class="chapter-num-box">${ch.num}</span> <div class="chapter-title-wrap"> <div class="chapter-title">${ch.title}</div> ${bestPct !== undefined ?Лучший: ${bestPct}%: ""} </div> </div> <div class="chapter-actions"> ${hasCheat ?📖 Шпаргалка: ""} <button class="btn btn-primary" onclick="startQuiz('${ch.id}')">📝 Тест (${count})</button> </div> </div>;
-}).join("");
-document.getElementById("top-progress-pill").textContent = Пройдено: ${passedCount} / ${CHAPTERS.length};
-}
-function openCheat(chapterId) {
-currentChapter = chapterId;
-const chObj = CHAPTERS.find(c => c.id === chapterId);
-const count = (window.TAJWEED_DATA.questions || []).filter(q => q.chapter === chapterId).length;
-const html = (window.TAJWEED_DATA.cheatsheets && window.TAJWEED_DATA.cheatsheets[chapterId]) || "Конспект для этой главы готовится.";
-document.getElementById("cheat-body").innerHTML = html;
-const bottomBtn = document.getElementById("cheat-bottom-test-btn");
-bottomBtn.textContent = 📝 Пройти тест (${count} вопросов);
-bottomBtn.onclick = function() { startQuiz(chapterId); };
-updateTopNav("cheat");
-showScreen("cheat-screen");
-}
-function startQuiz(chapterId) {
-const allQ = window.TAJWEED_DATA.questions || [];
-const filtered = allQ.filter(q => q.chapter === chapterId);
-if (!filtered.length) {
-alert("Вопросы для этой главы пока не загружены.");
-return;
-}
-const chObj = CHAPTERS.find(c => c.id === chapterId);
-currentChapter = chapterId;
-isFinalExam = false;
-slotCursor = Math.floor(Math.random() * 4);
-currentQuestions = [...filtered].sort(() => Math.random() - 0.5);
-currentIndex = 0;
-score = 0;
-document.getElementById("quiz-chapter-label").textContent = chObj ? Глава ${chObj.num} : chapterId;
-updateTopNav("quiz");
-showScreen("quiz-screen");
-renderQuestion();
-}
-function startFinalExam() {
-const allQ = window.TAJWEED_DATA.questions || [];
-if (!allQ.length) return;
-currentChapter = null;
-isFinalExam = true;
-slotCursor = Math.floor(Math.random() * 4);
-currentQuestions = [...allQ].sort(() => Math.random() - 0.5).slice(0, 40);
-currentIndex = 0;
-score = 0;
-document.getElementById("quiz-chapter-label").textContent = "Итоговый зачёт";
-updateTopNav("quiz");
-showScreen("quiz-screen");
-renderQuestion();
-}
-function restartCurrentQuiz() {
-if (isFinalExam) startFinalExam();
-else if (currentChapter) startQuiz(currentChapter);
-}
-function renderQuestion() {
-const q = currentQuestions[currentIndex];
-document.getElementById("progress-text").textContent = Вопрос ${currentIndex + 1} из ${currentQuestions.length};
-document.getElementById("score-live").textContent = Правильно: ${score};
-document.getElementById("q-topic").textContent = isFinalExam ? ${q.chapter} • ${q.topic} : q.topic;
-document.getElementById("q-text").innerHTML = q.question;
-const expBox = document.getElementById("q-explanation");
-expBox.classList.add("hidden");
-document.getElementById("next-btn").classList.add("hidden");
-const optsEl = document.getElementById("q-options");
-optsEl.innerHTML = "";
-const shuffledOptions = buildBalancedOptions(q);
-shuffledOptions.forEach((optObj) => {
-const btn = document.createElement("button");
-btn.className = "option-btn";
-btn.innerHTML = optObj.text;
-btn.dataset.correct = optObj.isCorrect ? "1" : "0";
-btn.onclick = () => selectAnswer(btn);
-optsEl.appendChild(btn);
-});
-}
-function selectAnswer(btn) {
-const q = currentQuestions[currentIndex];
-const allBtns = document.querySelectorAll("#q-options .option-btn");
-allBtns.forEach(b => b.disabled = true);
-if (btn.dataset.correct === "1") {
-btn.classList.add("correct");
-score++;
-} else {
-btn.classList.add("wrong");
-allBtns.forEach(b => {
-if (b.dataset.correct === "1") b.classList.add("correct");
-});
-}
-document.getElementById("score-live").textContent = Правильно: ${score};
-document.getElementById("q-exp-text").innerHTML = q.explanation;
-document.getElementById("q-source").textContent = "Раздел: " + q.source;
-document.getElementById("q-explanation").classList.remove("hidden");
-const nextBtn = document.getElementById("next-btn");
-nextBtn.classList.remove("hidden");
-nextBtn.textContent = (currentIndex === currentQuestions.length - 1) ? "Завершить тест" : "Следующий вопрос";
-}
-function nextQuestion() {
-currentIndex++;
-if (currentIndex < currentQuestions.length) {
-renderQuestion();
-} else {
-finishQuiz();
-}
-}
-function finishQuiz() {
-updateTopNav("result");
-showScreen("result-screen");
-const pct = Math.round((score / currentQuestions.length) * 100);
-if (!isFinalExam && currentChapter) {
-saveChapterProgress(currentChapter, pct);
-} else if (isFinalExam) {
-saveChapterProgress("FINAL_EXAM", pct);
-}
-document.getElementById("res-title").textContent = isFinalExam ? "Итоговый зачёт завершён!" : "Глава пройдена!";
-document.getElementById("res-percent").textContent = pct + "%";
-document.getElementById("res-details").textContent = Правильных ответов: ${score} из ${currentQuestions.length};
-let msg = "Рекомендуем открыть конспект-шпаргалку по этой теме и пройти тест повторно.";
-if (pct === 100) msg = "МашаАллах! Безупречный результат, правила усвоены полностью.";
-else if (pct >= 80) msg = "Отличный результат! Вы уверенно знаете правила таджвида по этой теме.";
-else if (pct >= 60) msg = "Хороший результат, но стоит повторить отдельные исключения и примеры в шпаргалке.";
-document.getElementById("res-msg").textContent = msg;
-}
-function returnToMenu() {
-renderMenu();
-updateTopNav("menu");
-showScreen("menu-screen");
-}
-window.addEventListener("DOMContentLoaded", initApp);
+    }
+
+    function showScreen(screenId) {
+      ["menu-screen", "cheat-screen", "quiz-screen", "result-screen"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+      var target = document.getElementById(screenId);
+      if (target) target.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function initApp() {
+      var totalQ = (window.TAJWEED_DATA && window.TAJWEED_DATA.questions) ? window.TAJWEED_DATA.questions.length : 0;
+      if (totalQ > 0) {
+        document.getElementById("total-q-pill").textContent = totalQ + " вопросов";
+      }
+      renderMenu();
+      updateTopNav("menu");
+    }
+
+    function getSavedProgress() {
+      try {
+        return JSON.parse(localStorage.getItem("tajweed_progress") || "{}");
+      } catch (e) { return {}; }
+    }
+
+    function saveChapterProgress(chapterId, pct) {
+      var prog = getSavedProgress();
+      if (!prog[chapterId] || pct > prog[chapterId]) {
+        prog[chapterId] = pct;
+        localStorage.setItem("tajweed_progress", JSON.stringify(prog));
+      }
+    }
+
+    function renderMenu() {
+      var list = document.getElementById("chapter-list");
+      var prog = getSavedProgress();
+      var allQ = window.TAJWEED_DATA.questions || [];
+      var cheats = window.TAJWEED_DATA.cheatsheets || {};
+      var passedCount = 0;
+
+      list.innerHTML = CHAPTERS.map(function (ch) {
+        var count = allQ.filter(function (q) { return q.chapter === ch.id; }).length;
+        var hasCheat = Boolean(cheats[ch.id]);
+        var bestPct = prog[ch.id];
+        if (bestPct !== undefined && bestPct >= 70) passedCount++;
+
+        var badgeHtml = (bestPct !== undefined)
+          ? '<span class="chapter-score-badge">Лучший: ' + bestPct + '%</span>'
+          : '';
+        var cheatBtnHtml = hasCheat
+          ? '<button class="btn btn-cheat" onclick="openCheat(\'' + ch.id + '\')">📖 Шпаргалка</button>'
+          : '';
+
+        return '<div class="chapter-row">' +
+          '<div class="chapter-card-top">' +
+          '<span class="chapter-num-box">' + ch.num + '</span>' +
+          '<div class="chapter-title-wrap">' +
+          '<div class="chapter-title">' + ch.title + '</div>' +
+          badgeHtml +
+          '</div>' +
+          '</div>' +
+          '<div class="chapter-actions">' +
+          cheatBtnHtml +
+          '<button class="btn btn-primary" onclick="startQuiz(\'' + ch.id + '\')">📝 Тест (' + count + ')</button>' +
+          '</div>' +
+          '</div>';
+      }).join("");
+
+      document.getElementById("top-progress-pill").textContent = "Пройдено: " + passedCount + " / " + CHAPTERS.length;
+    }
+
+    function openCheat(chapterId) {
+      currentChapter = chapterId;
+      var allQ = window.TAJWEED_DATA.questions || [];
+      var count = allQ.filter(function (q) { return q.chapter === chapterId; }).length;
+      var html = (window.TAJWEED_DATA.cheatsheets && window.TAJWEED_DATA.cheatsheets[chapterId]) || "<p>Конспект для этой главы готовится.</p>";
+
+      document.getElementById("cheat-body").innerHTML = html;
+      var bottomBtn = document.getElementById("cheat-bottom-test-btn");
+      bottomBtn.textContent = "📝 Пройти тест (" + count + " вопросов)";
+      bottomBtn.onclick = function () { startQuiz(chapterId); };
+
+      updateTopNav("cheat");
+      showScreen("cheat-screen");
+    }
+
+    function startQuiz(chapterId) {
+      var allQ = window.TAJWEED_DATA.questions || [];
+      var filtered = allQ.filter(function (q) { return q.chapter === chapterId; });
+      if (!filtered.length) {
+        alert("Вопросы для этой главы пока не загружены.");
+        return;
+      }
+      var chObj = CHAPTERS.find(function (c) { return c.id === chapterId; });
+      currentChapter = chapterId;
+      isFinalExam = false;
+      slotCursor = Math.floor(Math.random() * 4);
+      currentQuestions = filtered.slice().sort(function () { return Math.random() - 0.5; });
+      currentIndex = 0;
+      score = 0;
+
+      document.getElementById("quiz-chapter-label").textContent = chObj ? ("Глава " + chObj.num) : chapterId;
+      updateTopNav("quiz");
+      showScreen("quiz-screen");
+      renderQuestion();
+    }
+
+    function startFinalExam() {
+      var allQ = window.TAJWEED_DATA.questions || [];
+      if (!allQ.length) return;
+      currentChapter = null;
+      isFinalExam = true;
+      slotCursor = Math.floor(Math.random() * 4);
+      currentQuestions = allQ.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 40);
+      currentIndex = 0;
+      score = 0;
+
+      document.getElementById("quiz-chapter-label").textContent = "Итоговый зачёт";
+      updateTopNav("quiz");
+      showScreen("quiz-screen");
+      renderQuestion();
+    }
+
+    function restartCurrentQuiz() {
+      if (isFinalExam) startFinalExam();
+      else if (currentChapter) startQuiz(currentChapter);
+    }
+
+    function renderQuestion() {
+      var q = currentQuestions[currentIndex];
+      document.getElementById("progress-text").textContent = "Вопрос " + (currentIndex + 1) + " из " + currentQuestions.length;
+      document.getElementById("score-live").textContent = "Правильно: " + score;
+      document.getElementById("q-topic").textContent = isFinalExam ? (q.chapter + " • " + q.topic) : q.topic;
+      document.getElementById("q-text").innerHTML = q.question;
+
+      document.getElementById("q-explanation").classList.add("hidden");
+      document.getElementById("next-btn").classList.add("hidden");
+
+      var optsEl = document.getElementById("q-options");
+      optsEl.innerHTML = "";
+      var shuffledOptions = buildBalancedOptions(q);
+
+      shuffledOptions.forEach(function (optObj) {
+        var btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = optObj.text;
+        btn.dataset.correct = optObj.isCorrect ? "1" : "0";
+        btn.onclick = function () { selectAnswer(btn); };
+        optsEl.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(btn) {
+      var q = currentQuestions[currentIndex];
+      var allBtns = document.querySelectorAll("#q-options .option-btn");
+      allBtns.forEach(function (b) { b.disabled = true; });
+
+      if (btn.dataset.correct === "1") {
+        btn.classList.add("correct");
+        score++;
+      } else {
+        btn.classList.add("wrong");
+        allBtns.forEach(function (b) {
+          if (b.dataset.correct === "1") b.classList.add("correct");
+        });
+      }
+
+      document.getElementById("score-live").textContent = "Правильно: " + score;
+      document.getElementById("q-exp-text").innerHTML = q.explanation;
+      document.getElementById("q-source").textContent = "Раздел: " + q.source;
+      document.getElementById("q-explanation").classList.remove("hidden");
+
+      var nextBtn = document.getElementById("next-btn");
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = (currentIndex === currentQuestions.length - 1) ? "Завершить тест" : "Следующий вопрос";
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < currentQuestions.length) {
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      updateTopNav("result");
+      showScreen("result-screen");
+
+      var pct = Math.round((score / currentQuestions.length) * 100);
+      if (!isFinalExam && currentChapter) {
+        saveChapterProgress(currentChapter, pct);
+      } else if (isFinalExam) {
+        saveChapterProgress("FINAL_EXAM", pct);
+      }
+
+      document.getElementById("res-title").textContent = isFinalExam ? "Итоговый зачёт завершён!" : "Глава пройдена!";
+      document.getElementById("res-percent").textContent = pct + "%";
+      document.getElementById("res-details").textContent = "Правильных ответов: " + score + " из " + currentQuestions.length;
+
+      var msg = "Рекомендуем открыть конспект-шпаргалку по этой теме и пройти тест повторно.";
+      if (pct === 100) msg = "МашаАллах! Безупречный результат, правила усвоены полностью.";
+      else if (pct >= 80) msg = "Отличный результат! Вы уверенно знаете правила таджвида по этой теме.";
+      else if (pct >= 60) msg = "Хороший результат, но стоит повторить отдельные исключения и примеры в шпаргалке.";
+      document.getElementById("res-msg").textContent = msg;
+    }
+
+    function returnToMenu() {
+      renderMenu();
+      updateTopNav("menu");
+      showScreen("menu-screen");
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+
+</html>
