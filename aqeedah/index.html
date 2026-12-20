@@ -230,19 +230,21 @@
       if (Array.isArray(questionsArr)) {
         for (var i = 0; i < questionsArr.length; i++) {
           var raw = questionsArr[i];
+          var rawCorrect = (raw.correct !== undefined) ? raw.correct : ((raw.ans !== undefined) ? raw.ans : ((raw.a !== undefined) ? raw.a : raw.answer));
+          var optsArr = raw.options || raw.opts || new Array();
+          var finalCorrectIdx = (typeof rawCorrect === "string") ? optsArr.indexOf(rawCorrect) : rawCorrect;
+
           window.AQEEDAH_DATA.questions.push({
             chapter: chId,
             question: raw.question || raw.q || "",
-            options: raw.options || raw.opts || new Array(),
-            correct: (raw.correct !== undefined) ? raw.correct : ((raw.ans !== undefined) ? raw.ans : raw.a),
+            options: optsArr,
+            correct: finalCorrectIdx >= 0 ? finalCorrectIdx : 0,
             explanation: raw.explanation || raw.exp || "",
             source: raw.source || raw.src || ""
           });
         }
       }
-    };
-  </script>
-
+    }
   </script>
   <script src="aqeedah_part1.js?v=20261204"></script>
   <script src="aqeedah_part2.js?v=20261204"></script>
@@ -252,317 +254,317 @@
   <script src="aqeedah_part4b.js?v=20261204"></script>
 
   <script>
-    (function () {
-      var STORAGE_KEY = "madrasah_aqeedah_progress_v1";
-      var data = window.AQEEDAH_DATA || { chapters: [], cheatsheets: {}, questions: [] };
+      (function () {
+        var STORAGE_KEY = "madrasah_aqeedah_progress_v1";
+        var data = window.AQEEDAH_DATA || { chapters: [], cheatsheets: {}, questions: [] };
 
-      var state = {
-        mode: "chapter",
-        chapterId: null,
-        questions: [],
-        index: 0,
-        score: 0,
-        answered: false,
-        slotCursor: 0
-      };
+        var state = {
+          mode: "chapter",
+          chapterId: null,
+          questions: [],
+          index: 0,
+          score: 0,
+          answered: false,
+          slotCursor: 0
+        };
 
-      function getProgress() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{ }"); }
-        catch (e) { return {}; }
-      }
-
-      function saveProgress(chapterId, score, total) {
-        var prog = getProgress();
-        var prev = prog[chapterId];
-        if (!prev || score >= prev.score) {
-          prog[chapterId] = { score: score, total: total, passed: score >= Math.ceil(total * 0.7) };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
+        function getProgress() {
+          try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{ }"); }
+          catch (e) { return {}; }
         }
-      }
 
-      function updateTopNav(viewMode) {
-        var leftBtn = document.getElementById("topLeftBtn");
-        var progressPill = document.getElementById("topProgressPill");
-        var rightBtn = document.getElementById("topRightBtn");
-        var header = document.getElementById("courseHeader");
+        function saveProgress(chapterId, score, total) {
+          var prog = getProgress();
+          var prev = prog[chapterId];
+          if (!prev || score >= prev.score) {
+            prog[chapterId] = { score: score, total: total, passed: score >= Math.ceil(total * 0.7) };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
+          }
+        }
 
-        if (viewMode === "menu") {
-          header.classList.remove("hidden");
-          leftBtn.href = "../index.html";
-          leftBtn.onclick = null;
-          progressPill.classList.remove("hidden");
-          rightBtn.classList.add("hidden");
-        } else if (viewMode === "cheat") {
-          header.classList.add("hidden");
-          leftBtn.href = "#";
-          leftBtn.onclick = function (e) { e.preventDefault(); renderMenu(); showView("menuView"); };
-          progressPill.classList.add("hidden");
-          rightBtn.classList.remove("hidden");
-          rightBtn.className = "btn btn-primary";
-          rightBtn.textContent = "📝 Тест";
-          rightBtn.onclick = function () { if (state.chapterId) startChapterQuiz(state.chapterId); };
-        } else if (viewMode === "quiz") {
-          header.classList.add("hidden");
-          leftBtn.href = "#";
-          leftBtn.onclick = function (e) { e.preventDefault(); renderMenu(); showView("menuView"); };
-          progressPill.classList.add("hidden");
-          var hasCheat = state.mode === "chapter" && state.chapterId && data.cheatsheets[state.chapterId];
-          if (hasCheat) {
+        function updateTopNav(viewMode) {
+          var leftBtn = document.getElementById("topLeftBtn");
+          var progressPill = document.getElementById("topProgressPill");
+          var rightBtn = document.getElementById("topRightBtn");
+          var header = document.getElementById("courseHeader");
+
+          if (viewMode === "menu") {
+            header.classList.remove("hidden");
+            leftBtn.href = "../index.html";
+            leftBtn.onclick = null;
+            progressPill.classList.remove("hidden");
+            rightBtn.classList.add("hidden");
+          } else if (viewMode === "cheat") {
+            header.classList.add("hidden");
+            leftBtn.href = "#";
+            leftBtn.onclick = function (e) { e.preventDefault(); renderMenu(); showView("menuView"); };
+            progressPill.classList.add("hidden");
             rightBtn.classList.remove("hidden");
-            rightBtn.className = "btn btn-cheat";
-            rightBtn.textContent = "📖 Шпаргалка";
-            rightBtn.onclick = function () { openCheatsheet(state.chapterId); };
-          } else {
+            rightBtn.className = "btn btn-primary";
+            rightBtn.textContent = "📝 Тест";
+            rightBtn.onclick = function () { if (state.chapterId) startChapterQuiz(state.chapterId); };
+          } else if (viewMode === "quiz") {
+            header.classList.add("hidden");
+            leftBtn.href = "#";
+            leftBtn.onclick = function (e) { e.preventDefault(); renderMenu(); showView("menuView"); };
+            progressPill.classList.add("hidden");
+            var hasCheat = state.mode === "chapter" && state.chapterId && data.cheatsheets[state.chapterId];
+            if (hasCheat) {
+              rightBtn.classList.remove("hidden");
+              rightBtn.className = "btn btn-cheat";
+              rightBtn.textContent = "📖 Шпаргалка";
+              rightBtn.onclick = function () { openCheatsheet(state.chapterId); };
+            } else {
+              rightBtn.classList.add("hidden");
+            }
+          } else if (viewMode === "result") {
+            header.classList.add("hidden");
+            leftBtn.href = "#";
+            leftBtn.onclick = function (e) { e.preventDefault(); renderMenu(); showView("menuView"); };
+            progressPill.classList.add("hidden");
             rightBtn.classList.add("hidden");
           }
-        } else if (viewMode === "result") {
-          header.classList.add("hidden");
-          leftBtn.href = "#";
-          leftBtn.onclick = function (e) { e.preventDefault(); renderMenu(); showView("menuView"); };
-          progressPill.classList.add("hidden");
-          rightBtn.classList.add("hidden");
         }
-      }
 
-      function showView(viewId) {
-        ["menuView", "cheatView", "quizView", "resultView"].forEach(function (id) {
-          document.getElementById(id).classList.add("hidden");
-        });
-        document.getElementById(viewId).classList.remove("hidden");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-
-      function shuffle(arr) {
-        var copy = arr.slice();
-        for (var i = copy.length - 1; i > 0; i--) {
-          var j = Math.floor(Math.random() * (i + 1));
-          var tmp = copy[i];
-          copy[i] = copy[j];
-          copy[j] = tmp;
+        function showView(viewId) {
+          ["menuView", "cheatView", "quizView", "resultView"].forEach(function (id) {
+            document.getElementById(id).classList.add("hidden");
+          });
+          document.getElementById(viewId).classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }
-        return copy;
-      }
 
-      function buildBalancedOptions(q) {
-        var opts = Array.isArray(q.options) ? q.options : [];
-        var items = opts.map(function (text, idx) {
-          return { text: text, isCorrect: idx === q.correct };
-        });
-        var correctItem = items.find(function (x) { return x.isCorrect; }) || items[0];
-        var wrongItems = shuffle(items.filter(function (x) { return !x.isCorrect; }));
-        var targetSlot = items.length > 0 ? (state.slotCursor % items.length) : 0;
-        state.slotCursor++;
-
-        var result = [];
-        var wPtr = 0;
-        for (var i = 0; i < items.length; i++) {
-          if (i === targetSlot) result.push(correctItem);
-          else result.push(wrongItems[wPtr++]);
+        function shuffle(arr) {
+          var copy = arr.slice();
+          for (var i = copy.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = copy[i];
+            copy[i] = copy[j];
+            copy[j] = tmp;
+          }
+          return copy;
         }
-        return result;
-      }
 
-      function updateStats() {
-        var chapters = data.chapters || [];
-        var questions = data.questions || [];
-        var cheatsCount = Object.keys(data.cheatsheets || {}).length;
-        var prog = getProgress();
-        var passedCount = 0;
+        function buildBalancedOptions(q) {
+          var opts = Array.isArray(q.options) ? q.options : [];
+          var items = opts.map(function (text, idx) {
+            return { text: text, isCorrect: idx === q.correct };
+          });
+          var correctItem = items.find(function (x) { return x.isCorrect; }) || items[0];
+          var wrongItems = shuffle(items.filter(function (x) { return !x.isCorrect; }));
+          var targetSlot = items.length > 0 ? (state.slotCursor % items.length) : 0;
+          state.slotCursor++;
 
-        chapters.forEach(function (ch) {
-          if (prog[ch.id] && prog[ch.id].passed) passedCount++;
-        });
+          var result = [];
+          var wPtr = 0;
+          for (var i = 0; i < items.length; i++) {
+            if (i === targetSlot) result.push(correctItem);
+            else result.push(wrongItems[wPtr++]);
+          }
+          return result;
+        }
 
-        document.getElementById("statChapters").textContent = chapters.length + " глав";
-        document.getElementById("statCheats").textContent = cheatsCount + " шпаргалок";
-        document.getElementById("statQuestions").textContent = questions.length + " вопросов";
-        document.getElementById("topProgressPill").textContent = "Пройдено: " + passedCount + " / " + chapters.length;
-      }
+        function updateStats() {
+          var chapters = data.chapters || [];
+          var questions = data.questions || [];
+          var cheatsCount = Object.keys(data.cheatsheets || {}).length;
+          var prog = getProgress();
+          var passedCount = 0;
 
-      function renderMenu() {
-        updateStats();
-        updateTopNav("menu");
-        var grid = document.getElementById("chaptersGrid");
-        grid.innerHTML = "";
-        var prog = getProgress();
+          chapters.forEach(function (ch) {
+            if (prog[ch.id] && prog[ch.id].passed) passedCount++;
+          });
 
-        (data.chapters || []).forEach(function (ch, idx) {
-          var chQuestions = (data.questions || []).filter(function (q) { return q.chapter === ch.id; });
-          var hasCheat = Boolean(data.cheatsheets && data.cheatsheets[ch.id]);
-          var p = prog[ch.id];
+          document.getElementById("statChapters").textContent = chapters.length + " глав";
+          document.getElementById("statCheats").textContent = cheatsCount + " шпаргалок";
+          document.getElementById("statQuestions").textContent = questions.length + " вопросов";
+          document.getElementById("topProgressPill").textContent = "Пройдено: " + passedCount + " / " + chapters.length;
+        }
 
-          var statusText = p ? (p.score + "/" + p.total) : "Не пройдено";
-          var statusClass = (p && p.passed) ? "chapter-status passed" : "chapter-status";
+        function renderMenu() {
+          updateStats();
+          updateTopNav("menu");
+          var grid = document.getElementById("chaptersGrid");
+          grid.innerHTML = "";
+          var prog = getProgress();
 
-          var card = document.createElement("div");
-          card.className = "chapter-card";
-          card.innerHTML =
-            '<div class="chapter-card-top">' +
-            '<span class="chapter-num-box">' + (idx + 1) + '</span>' +
-            '<div class="chapter-title-wrap">' +
-            '<div class="chapter-title-row">' +
-            '<div class="chapter-title">' + ch.title + '</div>' +
-            '<span class="' + statusClass + '">' + statusText + '</span>' +
-            '</div>' +
-            '</div>' +
-            '</div>' +
-            '<div class="chapter-actions">' +
-            (hasCheat ? '<button type="button" class="btn btn-cheat" data-cheat="' + ch.id + '">📖 Шпаргалка</button>' : '') +
-            '<button type="button" class="btn btn-primary" data-quiz="' + ch.id + '">📝 Тест (' + chQuestions.length + ')</button>' +
-            '</div>';
+          (data.chapters || []).forEach(function (ch, idx) {
+            var chQuestions = (data.questions || []).filter(function (q) { return q.chapter === ch.id; });
+            var hasCheat = Boolean(data.cheatsheets && data.cheatsheets[ch.id]);
+            var p = prog[ch.id];
 
-          grid.appendChild(card);
-        });
+            var statusText = p ? (p.score + "/" + p.total) : "Не пройдено";
+            var statusClass = (p && p.passed) ? "chapter-status passed" : "chapter-status";
 
-        grid.querySelectorAll("[data-cheat]").forEach(function (btn) {
-          btn.addEventListener("click", function () { openCheatsheet(btn.getAttribute("data-cheat")); });
-        });
-        grid.querySelectorAll("[data-quiz]").forEach(function (btn) {
-          btn.addEventListener("click", function () { startChapterQuiz(btn.getAttribute("data-quiz")); });
-        });
-      }
+            var card = document.createElement("div");
+            card.className = "chapter-card";
+            card.innerHTML =
+              '<div class="chapter-card-top">' +
+              '<span class="chapter-num-box">' + (idx + 1) + '</span>' +
+              '<div class="chapter-title-wrap">' +
+              '<div class="chapter-title-row">' +
+              '<div class="chapter-title">' + ch.title + '</div>' +
+              '<span class="' + statusClass + '">' + statusText + '</span>' +
+              '</div>' +
+              '</div>' +
+              '</div>' +
+              '<div class="chapter-actions">' +
+              (hasCheat ? '<button type="button" class="btn btn-cheat" data-cheat="' + ch.id + '">📖 Шпаргалка</button>' : '') +
+              '<button type="button" class="btn btn-primary" data-quiz="' + ch.id + '">📝 Тест (' + chQuestions.length + ')</button>' +
+              '</div>';
 
-      function openCheatsheet(chapterId) {
-        state.chapterId = chapterId;
-        var html = (data.cheatsheets && data.cheatsheets[chapterId]) || "<p>Конспект для этой главы готовится.</p>";
-        var count = (data.questions || []).filter(function (q) { return q.chapter === chapterId; }).length;
-        document.getElementById("cheatContent").innerHTML = html;
-        document.getElementById("cheatToQuizBtn").textContent = "📝 Пройти тест (" + count + " вопросов)";
-        updateTopNav("cheat");
-        showView("cheatView");
-      }
+            grid.appendChild(card);
+          });
 
-      function startChapterQuiz(chapterId) {
-        var chQuestions = (data.questions || []).filter(function (q) { return q.chapter === chapterId; });
-        if (!chQuestions.length) { alert("Для этой главы пока нет вопросов."); return; }
-        var chIdx = (data.chapters || []).findIndex(function (c) { return c.id === chapterId; });
-
-        state.mode = "chapter";
-        state.chapterId = chapterId;
-        state.questions = shuffle(chQuestions);
-        state.index = 0;
-        state.score = 0;
-        state.slotCursor = Math.floor(Math.random() * 4);
-
-        document.getElementById("quizChapterLabel").textContent = chIdx >= 0 ? ("Глава " + (chIdx + 1)) : chapterId;
-        updateTopNav("quiz");
-        showView("quizView");
-        renderQuestion();
-      }
-
-      function startFinalExam() {
-        var all = data.questions || [];
-        if (!all.length) return;
-        state.mode = "exam";
-        state.chapterId = null;
-        state.questions = shuffle(all).slice(0, 40);
-        state.index = 0;
-        state.score = 0;
-        state.slotCursor = Math.floor(Math.random() * 4);
-
-        document.getElementById("quizChapterLabel").textContent = "Итоговый зачёт";
-        updateTopNav("quiz");
-        showView("quizView");
-        renderQuestion();
-      }
-
-      function renderQuestion() {
-        state.answered = false;
-        var q = state.questions[state.index];
-        var ch = (data.chapters || []).find(function (c) { return c.id === q.chapter; });
-
-        document.getElementById("qCounter").textContent = "Вопрос " + (state.index + 1) + " из " + state.questions.length;
-        document.getElementById("quizLiveScore").textContent = "Правильно: " + state.score;
-        document.getElementById("qMeta").textContent = ch ? ch.title : "";
-        document.getElementById("qText").textContent = q.question || q.q || "";
-
-        var expBox = document.getElementById("explanationBox");
-        expBox.classList.add("hidden");
-        expBox.innerHTML = "";
-        document.getElementById("nextBtn").classList.add("hidden");
-
-        var list = document.getElementById("optionsList");
-        list.innerHTML = "";
-
-        var balancedOptions = buildBalancedOptions(q);
-        balancedOptions.forEach(function (optObj) {
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "option-btn";
-          btn.textContent = optObj.text;
-          btn.dataset.correct = optObj.isCorrect ? "1" : "0";
-          btn.addEventListener("click", function () { handleAnswer(btn, q); });
-          list.appendChild(btn);
-        });
-      }
-
-      function handleAnswer(selectedBtn, q) {
-        if (state.answered) return;
-        state.answered = true;
-
-        var buttons = document.querySelectorAll("#optionsList .option-btn");
-        buttons.forEach(function (b) { b.disabled = true; });
-
-        if (selectedBtn.dataset.correct === "1") {
-          state.score++;
-          selectedBtn.classList.add("correct");
-        } else {
-          selectedBtn.classList.add("wrong");
-          buttons.forEach(function (b) {
-            if (b.dataset.correct === "1") b.classList.add("correct");
+          grid.querySelectorAll("[data-cheat]").forEach(function (btn) {
+            btn.addEventListener("click", function () { openCheatsheet(btn.getAttribute("data-cheat")); });
+          });
+          grid.querySelectorAll("[data-quiz]").forEach(function (btn) {
+            btn.addEventListener("click", function () { startChapterQuiz(btn.getAttribute("data-quiz")); });
           });
         }
 
-        document.getElementById("quizLiveScore").textContent = "Правильно: " + state.score;
-
-        var expBox = document.getElementById("explanationBox");
-        expBox.innerHTML =
-          "<strong>Пояснение:</strong> " + (q.explanation || "") +
-          (q.source ? '<div style="margin-top:6px;font-size:12.5px;color:var(--text-muted);font-style:italic;">Источник: ' + q.source + '</div>' : "");
-        expBox.classList.remove("hidden");
-
-        var nextBtn = document.getElementById("nextBtn");
-        nextBtn.textContent = state.index + 1 < state.questions.length ? "Следующий вопрос" : "Завершить тест";
-        nextBtn.classList.remove("hidden");
-      }
-
-      function showResults() {
-        var total = state.questions.length;
-        var pct = Math.round((state.score / total) * 100);
-
-        if (state.mode === "chapter" && state.chapterId) {
-          saveProgress(state.chapterId, state.score, total);
+        function openCheatsheet(chapterId) {
+          state.chapterId = chapterId;
+          var html = (data.cheatsheets && data.cheatsheets[chapterId]) || "<p>Конспект для этой главы готовится.</p>";
+          var count = (data.questions || []).filter(function (q) { return q.chapter === chapterId; }).length;
+          document.getElementById("cheatContent").innerHTML = html;
+          document.getElementById("cheatToQuizBtn").textContent = "📝 Пройти тест (" + count + " вопросов)";
+          updateTopNav("cheat");
+          showView("cheatView");
         }
 
-        document.getElementById("resultScore").textContent = state.score + " / " + total + " (" + pct + "%)";
-        var msg = pct >= 85
-          ? "МашаАллах! Отличное усвоение материала по основам вероучения."
-          : pct >= 70
-            ? "Хороший результат! Глава зачтена, но можно повторить тонкие моменты по шпаргалке."
-            : "Рекомендуем внимательно прочитать конспект-шпаргалку по этой главе и пройти тест повторно.";
-        document.getElementById("resultMessage").textContent = msg;
+        function startChapterQuiz(chapterId) {
+          var chQuestions = (data.questions || []).filter(function (q) { return q.chapter === chapterId; });
+          if (!chQuestions.length) { alert("Для этой главы пока нет вопросов."); return; }
+          var chIdx = (data.chapters || []).findIndex(function (c) { return c.id === chapterId; });
 
-        updateTopNav("result");
-        showView("resultView");
-      }
+          state.mode = "chapter";
+          state.chapterId = chapterId;
+          state.questions = shuffle(chQuestions);
+          state.index = 0;
+          state.score = 0;
+          state.slotCursor = Math.floor(Math.random() * 4);
 
-      document.getElementById("backFromCheatBtn").addEventListener("click", function () { renderMenu(); showView("menuView"); });
-      document.getElementById("cheatToQuizBtn").addEventListener("click", function () {
-        if (state.chapterId) startChapterQuiz(state.chapterId);
-      });
-      document.getElementById("nextBtn").addEventListener("click", function () {
-        if (state.index + 1 < state.questions.length) { state.index++; renderQuestion(); }
-        else { showResults(); }
-      });
-      document.getElementById("resultBackBtn").addEventListener("click", function () { renderMenu(); showView("menuView"); });
-      document.getElementById("retryBtn").addEventListener("click", function () {
-        if (state.mode === "exam") startFinalExam();
-        else if (state.chapterId) startChapterQuiz(state.chapterId);
-      });
-      document.getElementById("startExamBtn").addEventListener("click", startFinalExam);
+          document.getElementById("quizChapterLabel").textContent = chIdx >= 0 ? ("Глава " + (chIdx + 1)) : chapterId;
+          updateTopNav("quiz");
+          showView("quizView");
+          renderQuestion();
+        }
 
-      renderMenu();
-    })();
+        function startFinalExam() {
+          var all = data.questions || [];
+          if (!all.length) return;
+          state.mode = "exam";
+          state.chapterId = null;
+          state.questions = shuffle(all).slice(0, 40);
+          state.index = 0;
+          state.score = 0;
+          state.slotCursor = Math.floor(Math.random() * 4);
+
+          document.getElementById("quizChapterLabel").textContent = "Итоговый зачёт";
+          updateTopNav("quiz");
+          showView("quizView");
+          renderQuestion();
+        }
+
+        function renderQuestion() {
+          state.answered = false;
+          var q = state.questions[state.index];
+          var ch = (data.chapters || []).find(function (c) { return c.id === q.chapter; });
+
+          document.getElementById("qCounter").textContent = "Вопрос " + (state.index + 1) + " из " + state.questions.length;
+          document.getElementById("quizLiveScore").textContent = "Правильно: " + state.score;
+          document.getElementById("qMeta").textContent = ch ? ch.title : "";
+          document.getElementById("qText").textContent = q.question || q.q || "";
+
+          var expBox = document.getElementById("explanationBox");
+          expBox.classList.add("hidden");
+          expBox.innerHTML = "";
+          document.getElementById("nextBtn").classList.add("hidden");
+
+          var list = document.getElementById("optionsList");
+          list.innerHTML = "";
+
+          var balancedOptions = buildBalancedOptions(q);
+          balancedOptions.forEach(function (optObj) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "option-btn";
+            btn.textContent = optObj.text;
+            btn.dataset.correct = optObj.isCorrect ? "1" : "0";
+            btn.addEventListener("click", function () { handleAnswer(btn, q); });
+            list.appendChild(btn);
+          });
+        }
+
+        function handleAnswer(selectedBtn, q) {
+          if (state.answered) return;
+          state.answered = true;
+
+          var buttons = document.querySelectorAll("#optionsList .option-btn");
+          buttons.forEach(function (b) { b.disabled = true; });
+
+          if (selectedBtn.dataset.correct === "1") {
+            state.score++;
+            selectedBtn.classList.add("correct");
+          } else {
+            selectedBtn.classList.add("wrong");
+            buttons.forEach(function (b) {
+              if (b.dataset.correct === "1") b.classList.add("correct");
+            });
+          }
+
+          document.getElementById("quizLiveScore").textContent = "Правильно: " + state.score;
+
+          var expBox = document.getElementById("explanationBox");
+          expBox.innerHTML =
+            "<strong>Пояснение:</strong> " + (q.explanation || "") +
+            (q.source ? '<div style="margin-top:6px;font-size:12.5px;color:var(--text-muted);font-style:italic;">Источник: ' + q.source + '</div>' : "");
+          expBox.classList.remove("hidden");
+
+          var nextBtn = document.getElementById("nextBtn");
+          nextBtn.textContent = state.index + 1 < state.questions.length ? "Следующий вопрос" : "Завершить тест";
+          nextBtn.classList.remove("hidden");
+        }
+
+        function showResults() {
+          var total = state.questions.length;
+          var pct = Math.round((state.score / total) * 100);
+
+          if (state.mode === "chapter" && state.chapterId) {
+            saveProgress(state.chapterId, state.score, total);
+          }
+
+          document.getElementById("resultScore").textContent = state.score + " / " + total + " (" + pct + "%)";
+          var msg = pct >= 85
+            ? "МашаАллах! Отличное усвоение материала по основам вероучения."
+            : pct >= 70
+              ? "Хороший результат! Глава зачтена, но можно повторить тонкие моменты по шпаргалке."
+              : "Рекомендуем внимательно прочитать конспект-шпаргалку по этой главе и пройти тест повторно.";
+          document.getElementById("resultMessage").textContent = msg;
+
+          updateTopNav("result");
+          showView("resultView");
+        }
+
+        document.getElementById("backFromCheatBtn").addEventListener("click", function () { renderMenu(); showView("menuView"); });
+        document.getElementById("cheatToQuizBtn").addEventListener("click", function () {
+          if (state.chapterId) startChapterQuiz(state.chapterId);
+        });
+        document.getElementById("nextBtn").addEventListener("click", function () {
+          if (state.index + 1 < state.questions.length) { state.index++; renderQuestion(); }
+          else { showResults(); }
+        });
+        document.getElementById("resultBackBtn").addEventListener("click", function () { renderMenu(); showView("menuView"); });
+        document.getElementById("retryBtn").addEventListener("click", function () {
+          if (state.mode === "exam") startFinalExam();
+          else if (state.chapterId) startChapterQuiz(state.chapterId);
+        });
+        document.getElementById("startExamBtn").addEventListener("click", startFinalExam);
+
+        renderMenu();
+      })();
   </script>
 </body>
 
