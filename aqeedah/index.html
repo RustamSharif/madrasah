@@ -221,34 +221,21 @@
 
   <script>
     window.AQEEDAH_DATA = { chapters: new Array(), cheatsheets: {}, questions: new Array() };
-    window.registerAqeedahChapter = function (arg1, arg2, arg3) {
-      var chObj = arg1;
-      var cheatHtml = arg2;
-      var questionsArr = arg3;
-
-      if (arg1 && typeof arg1 === "object" && !arg2 && (arg1.questions || arg1.cheatsheet || arg1.cheat || arg1.chapter)) {
-        chObj = arg1.chapter ? arg1.chapter : { id: arg1.id, title: arg1.title || arg1.name };
-        cheatHtml = arg1.cheatsheet || arg1.cheat || arg1.summary || arg1.content || "";
-        questionsArr = arg1.questions || new Array();
+    window.registerAqeedahChapter = function (num, title, cheatHtml, questionsArr) {
+      var chId = "ch_" + num;
+      window.AQEEDAH_DATA.chapters.push({ id: chId, num: num, title: title });
+      if (cheatHtml) {
+        window.AQEEDAH_DATA.cheatsheets[chId] = cheatHtml;
       }
-
-      if (chObj && chObj.id) {
-        window.AQEEDAH_DATA.chapters.push(chObj);
-        if (cheatHtml) {
-          window.AQEEDAH_DATA.cheatsheets[chObj.id] = cheatHtml;
-        }
-        if (Array.isArray(questionsArr)) {
-          for (var i = 0; i < questionsArr.length; i++) {
-            var q = questionsArr[i];
-            if (!q.chapter) q.chapter = chObj.id;
-            window.AQEEDAH_DATA.questions.push(q);
-          }
+      if (Array.isArray(questionsArr)) {
+        for (var i = 0; i < questionsArr.length; i++) {
+          var q = questionsArr[i];
+          q.chapter = chId;
+          window.AQEEDAH_DATA.questions.push(q);
         }
       }
     };
   </script>
-
-
   </script>
   <script src="aqeedah_part1.js?v=20261204"></script>
   <script src="aqeedah_part2.js?v=20261204"></script>
