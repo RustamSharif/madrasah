@@ -485,3 +485,51 @@ button[onclick*="toggleTheme"] {
 .quiz-footer .btn {
   width: auto;
 }
+/* ==========================================================================
+   ЕДИНООБРАЗИЕ КАРТОЧЕК И ВЕРХНИХ КНОПОК НАВИГАЦИИ (АРАБСКИЙ И ДР.)
+   ========================================================================== */
+
+/* 1. Скрываем лишнюю подпись «Шпаргалка • Вопросов: 15» над кнопками в карточке урока */
+.chapter-meta {
+  display: none !important;
+}
+
+/* 2. Единый размер верхних кнопок навигации (Назад / Шпаргалка / Тест) */
+.top-nav,
+.top-bar,
+.topbar,
+.quiz-top,
+.quiz-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+.top-nav .btn,
+.top-nav button,
+.top-nav a,
+.top-bar .btn,
+.top-bar button,
+.top-bar a,
+.topbar .btn,
+.topbar button,
+.topbar a,
+.quiz-top .btn,
+.quiz-top button,
+.quiz-header .btn,
+.quiz-header button {
+  width: auto !important;
+  min-width: 125px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 16px !important;
+  border-radius: 20px !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+}
