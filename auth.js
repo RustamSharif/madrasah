@@ -1,55 +1,64 @@
-(function () {
-  // ЕДИНАЯ ВЕРСИЯ ПРИЛОЖЕНИЯ (меняйте только эту строку при обновлениях дизайна/кода)
-  var APP_VERSION = "2026.12.20.2";
 
+(function () {
   var REGISTRATION_BOT = "madrasah_support_bot";
   var TG_BASE = ["https:", "", "t.me"].join("/");
 
-  // 1. Автоматически обновляем версию style.css на любой открытой странице
-  function forceFreshStyles() {
-    var links = document.querySelectorAll('link[rel="stylesheet"]');
-    for (var i = 0; i < links.length; i++) {
-      var href = links[i].getAttribute("href");
-      if (href && href.indexOf("style.css") !== -1) {
-        var cleanHref = href.split("?")[0];
-        var targetHref = cleanHref + "?v=" + APP_VERSION;
-        if (href !== targetHref) {
-          links[i].setAttribute("href", targetHref);
+  var isSubfolder = /\/(adab|aqeedah|arabic|fiqh|fiqh_extra|nawawi|quran|sahaba|sira|tajweed|usul_fiqh)\//i.test(window.location.pathname);
+  var swBaseUrl = isSubfolder ? "../sw.js" : "./sw.js";
+
+  // Автоматически читаем CACHE_NAME из sw.js и используем его как единую версию приложения
+  function syncVersionWithServiceWorker() {
+    fetch(swBaseUrl + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function (res) { return res.text(); })
+      .then(function (code) {
+        var match = code.match(/CACHE_NAME\s*=\s*["']([^"']+)["']/);
+        if (!match) return;
+
+        var currentVersion = match[1];
+
+        // 1. Обновляем версию style.css на открытой странице
+        var links = document.querySelectorAll('link[rel="stylesheet"]');
+        for (var i = 0; i < links.length; i++) {
+          var href = links[i].getAttribute("href");
+          if (href && href.indexOf("style.css") !== -1) {
+            var cleanHref = href.split("?")[0];
+            var targetHref = cleanHref + "?v=" + encodeURIComponent(currentVersion);
+            if (href !== targetHref) {
+              links[i].setAttribute("href", targetHref);
+            }
+          }
         }
-      }
-    }
+
+        // 2. Если версия в sw.js изменилась — чистим кэш и перезагружаем страницу
+        var savedVer = localStorage.getItem("madrasah_app_version");
+        if (savedVer !== currentVersion) {
+          localStorage.setItem("madrasah_app_version", currentVersion);
+
+          if ("caches" in window) {
+            caches.keys().then(function (names) {
+              for (var j = 0; j < names.length; j++) {
+                caches.delete(names[j]);
+              }
+            });
+          }
+
+          if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              for (var k = 0; k < regs.length; k++) {
+                regs[k].update();
+              }
+            });
+          }
+
+          if (savedVer !== null) {
+            window.location.reload();
+          }
+        }
+      })
+      .catch(function () {});
   }
-  forceFreshStyles();
 
-  // 2. Жёсткий сброс кэша во всех вкладках (Яндекс, Chrome, Telegram) при смене версии
-  (function checkAppVersionAndPurgeCache() {
-    try {
-      var savedVer = localStorage.getItem("madrasah_app_version");
-      if (savedVer !== APP_VERSION) {
-        localStorage.setItem("madrasah_app_version", APP_VERSION);
-
-        if ("caches" in window) {
-          caches.keys().then(function (names) {
-            for (var i = 0; i < names.length; i++) {
-              caches.delete(names[i]);
-            }
-          });
-        }
-
-        if ("serviceWorker" in navigator) {
-          navigator.serviceWorker.getRegistrations().then(function (regs) {
-            for (var j = 0; j < regs.length; j++) {
-              regs[j].update();
-            }
-          });
-        }
-
-        if (savedVer !== null) {
-          window.location.reload();
-        }
-      }
-    } catch (e) {}
-  })();
+  syncVersionWithServiceWorker();
 
   function isAndroidApp() {
     try {
