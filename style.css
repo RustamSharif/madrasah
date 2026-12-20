@@ -686,3 +686,27 @@ html body button[onclick*="returnToMenu"] {
   border: 1.5px solid #E5ECE6 !important;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28) !important;
 }
+/* ==========================================================================
+   ФИНАЛЬНАЯ ПОЛИРОВКА РАЗДЕЛА «КОРАН» (УБИРАЕМ A-/A+ И ВЫДЕЛЯЕМ НИЖНЮЮ КНОПКУ)
+   ========================================================================== */
+
+/* 1. Скрываем ненужные кнопки A- и A+ в верхней панели Корана */
+html body #font-dec,
+html body #font-inc,
+html body #fontDec,
+html body #fontInc,
+html body .font-btn,
+html body button[onclick*="changeFont"],
+html body button[onclick*="fontSize"] {
+  display: none !important;
+}
+
+/* 2. Светлый ободок для зелёной кнопки «Вернуться к списку разделов» в самом низу */
+html body .btn-primary,
+html body .btn-back-list,
+html body #readerView button:last-of-type,
+html body #reader-screen button:last-of-type,
+html body .container > button.btn-primary {
+  border: 1.5px solid #E5ECE6 !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25) !important;
+}
