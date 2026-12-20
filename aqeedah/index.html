@@ -244,6 +244,9 @@
               finalCorrectIdx = foundIdx >= 0 ? foundIdx : 0;
             }
           }
+          if (num === 1 && finalCorrectIdx > 0) {
+            finalCorrectIdx -= 1;
+          }
 
           window.AQEEDAH_DATA.questions.push({
             chapter: chId,
