@@ -96,7 +96,7 @@ self.addEventListener("activate", (event) => {
 // Перехват запросов: жёстко обходим дисковый кэш браузера (Яндекс, Chrome, Telegram) для основных файлов
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-
+    if (!event.request.url.startsWith("http")) return;
   const url = new URL(event.request.url);
   const isCoreFile =
     event.request.mode === "navigate" ||
