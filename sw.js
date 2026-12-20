@@ -1,4 +1,4 @@
-const CACHE_NAME = "madrasah-cache-v20261220-20";
+const CACHE_NAME = "madrasah-cache-v20261220-21";
 
 const ASSETS_TO_CACHE = [
   "./",
@@ -104,12 +104,15 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith(".css") ||
     url.pathname.endsWith("auth.js");
 
-  const fetchRequest = isCoreFile
-    ? new Request(event.request, { cache: "no-store" })
-    : event.request;
+    let networkReq = event.request;
+  if (isCoreFile) {
+    const bustUrl = new URL(event.request.url);
+    bustUrl.searchParams.set("_nc", Date.now());
+    networkReq = new Request(bustUrl.toString(), { cache: "no-store" });
+  }
 
   event.respondWith(
-    fetch(fetchRequest)
+    fetch(networkReq)
       .then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const responseClone = networkResponse.clone();
