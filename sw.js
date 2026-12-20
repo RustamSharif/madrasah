@@ -1,4 +1,4 @@
-const CACHE_NAME = "madrasah-cache-v20261220-10";
+const CACHE_NAME = "madrasah-cache-v20261220-11";
 
 const ASSETS_TO_CACHE = [
   "./",
