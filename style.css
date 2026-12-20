@@ -533,3 +533,31 @@ button[onclick*="toggleTheme"] {
   justify-content: center !important;
   flex: 0 0 auto !important;
 }
+/* ==========================================================================
+   ФИКС ВЕРХНЕЙ ПАНЕЛИ НАВИГАЦИИ (УБИРАЕМ ЗАЛИПАНИЕ КНОПКИ И ВЫРАВНИВАЕМ ШИРИНУ)
+   ========================================================================== */
+
+/* 1. Гарантируем, что .hidden всегда скрывает кнопки в .top-nav */
+.top-nav .hidden,
+.top-bar .hidden,
+.topbar .hidden {
+  display: none !important;
+}
+
+/* 2. Прижимаем правый элемент (Пройдено / Тест / Шпаргалка) строго к правому краю */
+.top-nav > *:last-child {
+  margin-left: auto !important;
+}
+
+/* 3. Одинаковая аккуратная ширина и высота для «Назад» и «Пройдено: 0 / 10» */
+.top-nav .back-btn,
+.top-nav .btn-back,
+.top-nav .nav-btn,
+.top-nav .top-progress-pill,
+.top-nav .stat-pill {
+  min-width: 136px !important;
+  height: 38px !important;
+  padding: 0 14px !important;
+  font-size: 13.5px !important;
+  justify-content: center !important;
+}
