@@ -74,7 +74,7 @@
     if (isAndroidApp()) return;
     if ("serviceWorker" in navigator) {
       var isSubfolder = /\/(adab|aqeedah|arabic|fiqh|fiqh_extra|nawawi|quran|sahaba|sira|tajweed|usul_fiqh)\//i.test(window.location.pathname);
-      var swPath = (isSubfolder ? "../sw.js" : "./sw.js") + "?v=" + APP_VERSION;
+      var swPath = swBaseUrl;
       navigator.serviceWorker.register(swPath).catch(function () {});
     }
   }
