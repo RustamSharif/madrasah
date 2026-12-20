@@ -1,5 +1,4 @@
-```javascript
-const CACHE_NAME = "madrasah-cache-v20261226";
+const CACHE_NAME = "madrasah-cache-v20261220-2";
 
 const ASSETS_TO_CACHE = [
   "./",
@@ -73,7 +72,8 @@ const ASSETS_TO_CACHE = [
   "./usul_fiqh/usul_fiqh_part3.js",
   "./usul_fiqh/usul_fiqh_part4.js"
 ];
-// Установка: скачиваем все 81 файл библиотеки в память телефона
+
+// Установка: скачиваем все файлы библиотеки в память устройства
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -82,7 +82,7 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// Активация: удаляем старые версии кэша при обновлении контента
+// Активация: удаляем все старые версии кэша
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
@@ -93,13 +93,23 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Перехват запросов: если есть сеть — берём свежее и обновляем кэш (особенно важно для auth.js),
-// если сети нет — отдаём сохранённую копию из памяти телефона
+// Перехват запросов: жёстко обходим дисковый кэш браузера (Яндекс, Chrome, Telegram) для основных файлов
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
+  const url = new URL(event.request.url);
+  const isCoreFile =
+    event.request.mode === "navigate" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith("auth.js");
+
+  const fetchRequest = isCoreFile
+    ? new Request(event.request, { cache: "no-store" })
+    : event.request;
+
   event.respondWith(
-    fetch(event.request)
+    fetch(fetchRequest)
       .then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const responseClone = networkResponse.clone();
@@ -110,7 +120,7 @@ self.addEventListener("fetch", (event) => {
         return networkResponse;
       })
       .catch(() => {
-        // Игнорируем параметры ?uid=... при поиске HTML-страницы в кэше
+        // Офлайн-режим: отдаём из кэша, игнорируя ?v=... и ?uid=...
         return caches.match(event.request, { ignoreSearch: true });
       })
   );
