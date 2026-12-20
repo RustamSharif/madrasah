@@ -220,7 +220,24 @@
   </div>
 
   <script>
-    window.AQEEDAH_DATA = { chapters: [], cheatsheets: {}, questions: [] };
+    window.AQEEDAH_DATA = { chapters: new Array(), cheatsheets: {}, questions: new Array() };
+    window.registerAqeedahChapter = function (chObj, cheatHtml, questionsArr) {
+      if (chObj && chObj.id) {
+        window.AQEEDAH_DATA.chapters.push(chObj);
+        if (cheatHtml) {
+          window.AQEEDAH_DATA.cheatsheets[chObj.id] = cheatHtml;
+        }
+        if (Array.isArray(questionsArr)) {
+          for (var i = 0; i < questionsArr.length; i++) {
+            var q = questionsArr[i];
+            if (!q.chapter) q.chapter = chObj.id;
+            window.AQEEDAH_DATA.questions.push(q);
+          }
+        }
+      }
+    };
+  </script>
+
   </script>
   <script src="aqeedah_part1.js?v=20261204"></script>
   <script src="aqeedah_part2.js?v=20261204"></script>
@@ -245,7 +262,7 @@
       };
 
       function getProgress() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{ }"); }
         catch (e) { return {}; }
       }
 
