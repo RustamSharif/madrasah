@@ -640,24 +640,28 @@
         stopAudioAndTts();
         var h = allHadiths.find(function (x) { return x.id === state.currentId; }) || allHadiths[0];
         if (!h) return;
+
         document.getElementById("hadithTitle").textContent = h.title;
         document.getElementById("hadithSource").textContent = h.source || "";
+
         var hState = getHadithState(h.id);
         document.querySelectorAll(".status-choice").forEach(function (btn) {
           btn.classList.toggle("active", btn.getAttribute("data-st") === hState.status);
         });
+
         document.getElementById("readCountBtn").textContent = "+1 Прочитал вслух (" + hState.reads + ")";
         renderArabicWords(h.arabic);
         document.getElementById("transBody").textContent = h.transcription || "";
         document.getElementById("translBody").textContent = h.translation || "";
+
         var numStr = String(h.id).padStart(2, "0");
         var studioFile = studioAudioFiles[h.id];
         var baseUrl = "https://" + "archive.org" + "/download/40Hadith_Nawawi/";
         var sources = new Array();
+        sources.push("audio/" + numStr + ".mp3");
         if (studioFile) {
           sources.push(baseUrl + encodeURIComponent(studioFile));
         }
-        sources.push("audio/" + numStr + ".mp3");
 
         var srcIdx = 0;
         audio.src = sources[0];
@@ -671,6 +675,7 @@
         audio.loop = state.loop;
         document.getElementById("audioTime").textContent = "0:00 / 0:00";
         document.getElementById("audioSeek").value = 0;
+
         var curIdx = allHadiths.findIndex(function (x) { return x.id === h.id; });
         document.getElementById("prevHadithBtn").disabled = curIdx <= 0;
         document.getElementById("nextHadithBtn").disabled = curIdx >= allHadiths.length - 1;
