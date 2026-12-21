@@ -15,18 +15,21 @@
       background: #E5ECE6;
       border: 1px solid #8FA695;
       border-radius: 14px;
-      padding: 10px 14px;
+      padding: 13px 16px;
       margin-bottom: 14px;
     }
 
     .bismillah-title {
-      font-size: 22px;
-      font-weight: 700;
-      color: #9E7B1C;
-      letter-spacing: 0.5px;
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #8A6508 0%, #C99A2E 45%, #7E5A04 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.9));
+      letter-spacing: 0.6px;
+      line-height: 1.45;
       text-align: center;
-      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.8);
-      font-family: 'Traditional Arabic', 'Amiri', serif;
+      font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', serif;
     }
 
     .courses-list {
@@ -149,9 +152,14 @@
 
 <body>
   <div class="container">
-    <div class="id-bar">
+    <div class="id-bar" id="fatihaBanner"
+      style="cursor:pointer; flex-direction:column; gap:4px; transition:transform 0.12s;">
       <div class="bismillah-title">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <div id="fatihaHint" style="font-size:11.5px; font-weight:700; color:var(--primary);">▶ Нажмите, чтобы прослушать
+        суру «Аль-Фатиха»</div>
     </div>
+    <audio id="fatihaPlayer" preload="auto"></audio>
+
 
     <div class="course-header">
       <h1>Исламская библиотека знаний</h1>
@@ -322,6 +330,57 @@
       if (modal) {
         modal.addEventListener("click", function (e) {
           if (e.target === modal) modal.classList.add("hidden");
+        });
+      }
+
+      var fatihaBanner = document.getElementById("fatihaBanner");
+      var fatihaHint = document.getElementById("fatihaHint");
+      var fatihaPlayer = document.getElementById("fatihaPlayer");
+      var fatihaAyahs = [
+        "quran/audio/001001.mp3",
+        "quran/audio/001002.mp3",
+        "quran/audio/001003.mp3",
+        "quran/audio/001004.mp3",
+        "quran/audio/001005.mp3",
+        "quran/audio/001006.mp3",
+        "quran/audio/001007.mp3"
+      ];
+      var fatihaIdx = 0;
+      var fatihaPlaying = false;
+
+      function playFatihaStep(i) {
+        if (i >= fatihaAyahs.length) {
+          fatihaPlaying = false;
+          fatihaIdx = 0;
+          if (fatihaHint) fatihaHint.textContent = "▶ Нажмите, чтобы прослушать суру «Аль-Фатиха»";
+          return;
+        }
+        fatihaIdx = i;
+        fatihaPlayer.src = fatihaAyahs[i];
+        fatihaPlayer.load();
+        fatihaPlayer.play().then(function () {
+          fatihaPlaying = true;
+          if (fatihaHint) fatihaHint.textContent = "⏸ Сура «Аль-Фатиха» • Аят " + (i + 1) + " из 7 (нажмите для паузы)";
+        }).catch(function () { });
+      }
+
+      if (fatihaBanner && fatihaPlayer) {
+        fatihaBanner.addEventListener("click", function () {
+          if (fatihaPlaying && !fatihaPlayer.paused) {
+            fatihaPlayer.pause();
+            fatihaPlaying = false;
+            if (fatihaHint) fatihaHint.textContent = "▶ Продолжить суру «Аль-Фатиха» (аят " + (fatihaIdx + 1) + " из 7)";
+          } else if (fatihaPlayer.src && fatihaPlayer.paused && fatihaIdx > 0) {
+            fatihaPlayer.play();
+            fatihaPlaying = true;
+            if (fatihaHint) fatihaHint.textContent = "⏸ Сура «Аль-Фатиха» • Аят " + (fatihaIdx + 1) + " из 7 (нажмите для паузы)";
+          } else {
+            playFatihaStep(0);
+          }
+        });
+
+        fatihaPlayer.addEventListener("ended", function () {
+          playFatihaStep(fatihaIdx + 1);
         });
       }
 
