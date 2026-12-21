@@ -204,7 +204,6 @@
       </div>
     </div>
   </div>
-
   <script>
     window.ADAB_DATA = { cheatsheets: {}, questions: new Array() };
   </script>
@@ -237,11 +236,29 @@
         "Покаяние (Тауба), самоотчёт и подготовка к вечности"
       ];
 
+      function matchChapterKey(rawKey, num) {
+        if (!rawKey) return false;
+        var str = String(rawKey).trim();
+        var re = new RegExp("^Глава\\s*" + num + "(?:[^0-9]|$)", "i");
+        return re.test(str);
+      }
+
+      function findCheatHtml(num) {
+        if (!data.cheatsheets) return "";
+        var keys = Object.keys(data.cheatsheets);
+        for (var i = 0; i < keys.length; i++) {
+          if (matchChapterKey(keys[i], num)) {
+            return data.cheatsheets[keys[i]];
+          }
+        }
+        return "";
+      }
+
       var chapters = new Array();
       for (var n = 1; n <= 14; n++) {
         var chKey = "Глава " + n;
-        var cheatHtml = (data.cheatsheets && data.cheatsheets[chKey]) || "";
-        var h3Match = cheatHtml.match(/<h3[^>]*>Глава\s*\d+\.\s*([^<]+)<\/h3>/i);
+        var cheatHtml = findCheatHtml(n);
+        var h3Match = cheatHtml.match(/<h3[^>]*>Глава\s*\d+[\.\:\-\s]+([^<]+)<\/h3>/i);
         var title = h3Match ? h3Match[1].trim() : CHAPTER_TITLES[n - 1];
         chapters.push({ id: chKey, num: n, title: title });
       }
@@ -296,7 +313,8 @@
           leftBtn.href = "#";
           leftBtn.onclick = function (e) { e.preventDefault(); renderMenu(); showView("menuView"); };
           progressPill.classList.add("hidden");
-          var hasCheat = state.mode === "chapter" && state.chapterId && data.cheatsheets[state.chapterId];
+          var chObj = chapters.find(function (c) { return c.id === state.chapterId; });
+          var hasCheat = state.mode === "chapter" && chObj && Boolean(findCheatHtml(chObj.num));
           if (hasCheat) {
             rightBtn.classList.remove("hidden");
             rightBtn.className = "btn btn-cheat";
@@ -321,6 +339,7 @@
         document.getElementById(viewId).classList.remove("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
+
       function shuffle(arr) {
         var copy = arr.slice();
         for (var i = copy.length - 1; i > 0; i--) {
@@ -331,6 +350,7 @@
         }
         return copy;
       }
+
       function buildBalancedOptions(q) {
         var opts = Array.isArray(q.options) ? q.options : new Array();
         var items = opts.map(function (text, idx) {
@@ -340,6 +360,7 @@
         var wrongItems = shuffle(items.filter(function (x) { return !x.isCorrect; }));
         var targetSlot = items.length > 0 ? (state.slotCursor % items.length) : 0;
         state.slotCursor++;
+
         var result = new Array();
         var wPtr = 0;
         for (var i = 0; i < items.length; i++) {
@@ -348,19 +369,23 @@
         }
         return result;
       }
+
       function updateStats() {
         var questions = data.questions || new Array();
         var cheatsCount = Object.keys(data.cheatsheets || {}).length;
         var prog = getProgress();
         var passedCount = 0;
+
         chapters.forEach(function (ch) {
           if (prog[ch.id] && prog[ch.id].passed) passedCount++;
         });
+
         document.getElementById("statChapters").textContent = chapters.length + " глав";
         document.getElementById("statCheats").textContent = cheatsCount + " шпаргалок";
         document.getElementById("statQuestions").textContent = questions.length + " вопросов";
         document.getElementById("topProgressPill").textContent = "Пройдено: " + passedCount + " / " + chapters.length;
       }
+
       function renderMenu() {
         updateStats();
         updateTopNav("menu");
@@ -368,12 +393,15 @@
         grid.innerHTML = "";
         var prog = getProgress();
         var questions = data.questions || new Array();
+
         chapters.forEach(function (ch) {
-          var chQuestions = questions.filter(function (q) { return q.chapter === ch.id; });
-          var hasCheat = Boolean(data.cheatsheets && data.cheatsheets[ch.id]);
+          var chQuestions = questions.filter(function (q) { return matchChapterKey(q.chapter, ch.num); });
+          var hasCheat = Boolean(findCheatHtml(ch.num));
           var p = prog[ch.id];
+
           var statusText = p ? (p.score + "/" + p.total) : "Не пройдено";
           var statusClass = (p && p.passed) ? "chapter-status passed" : "chapter-status";
+
           var card = document.createElement("div");
           card.className = "chapter-card";
           card.innerHTML =
@@ -393,6 +421,7 @@
 
           grid.appendChild(card);
         });
+
         grid.querySelectorAll("[data-cheat]").forEach(function (btn) {
           btn.addEventListener("click", function () { openCheatsheet(btn.getAttribute("data-cheat")); });
         });
@@ -400,31 +429,38 @@
           btn.addEventListener("click", function () { startChapterQuiz(btn.getAttribute("data-quiz")); });
         });
       }
+
       function openCheatsheet(chapterId) {
         state.chapterId = chapterId;
-        var html = (data.cheatsheets && data.cheatsheets[chapterId]) || "Конспект для этой главы готовится.";
+        var chObj = chapters.find(function (c) { return c.id === chapterId; });
+        var html = (chObj && findCheatHtml(chObj.num)) || "<p>Конспект для этой главы готовится.</p>";
         var questions = data.questions || new Array();
-        var count = questions.filter(function (q) { return q.chapter === chapterId; }).length;
+        var count = chObj ? questions.filter(function (q) { return matchChapterKey(q.chapter, chObj.num); }).length : 0;
         document.getElementById("cheatContent").innerHTML = html;
         document.getElementById("cheatToQuizBtn").textContent = "📝 Пройти тест (" + count + " вопросов)";
         updateTopNav("cheat");
         showView("cheatView");
       }
+
       function startChapterQuiz(chapterId) {
         var questions = data.questions || new Array();
-        var chQuestions = questions.filter(function (q) { return q.chapter === chapterId; });
+        var chObj = chapters.find(function (c) { return c.id === chapterId; });
+        var chQuestions = chObj ? questions.filter(function (q) { return matchChapterKey(q.chapter, chObj.num); }) : new Array();
         if (!chQuestions.length) { alert("Для этой главы пока нет вопросов."); return; }
+
         state.mode = "chapter";
         state.chapterId = chapterId;
         state.questions = shuffle(chQuestions);
         state.index = 0;
         state.score = 0;
         state.slotCursor = Math.floor(Math.random() * 4);
+
         document.getElementById("quizChapterLabel").textContent = chapterId;
         updateTopNav("quiz");
         showView("quizView");
         renderQuestion();
       }
+
       function startFinalExam() {
         var all = data.questions || new Array();
         if (!all.length) return;
@@ -434,25 +470,31 @@
         state.index = 0;
         state.score = 0;
         state.slotCursor = Math.floor(Math.random() * 4);
+
         document.getElementById("quizChapterLabel").textContent = "Итоговый зачёт";
         updateTopNav("quiz");
         showView("quizView");
         renderQuestion();
       }
+
       function renderQuestion() {
         state.answered = false;
         var q = state.questions[state.index];
-        var ch = chapters.find(function (c) { return c.id === q.chapter; });
+        var ch = chapters.find(function (c) { return matchChapterKey(q.chapter, c.num); });
+
         document.getElementById("qCounter").textContent = "Вопрос " + (state.index + 1) + " из " + state.questions.length;
         document.getElementById("quizLiveScore").textContent = "Правильно: " + state.score;
         document.getElementById("qMeta").textContent = ch ? (ch.id + " • " + ch.title) : "";
         document.getElementById("qText").textContent = q.question;
+
         var expBox = document.getElementById("explanationBox");
         expBox.classList.add("hidden");
         expBox.innerHTML = "";
         document.getElementById("nextBtn").classList.add("hidden");
+
         var list = document.getElementById("optionsList");
         list.innerHTML = "";
+
         var balancedOptions = buildBalancedOptions(q);
         balancedOptions.forEach(function (optObj) {
           var btn = document.createElement("button");
@@ -464,11 +506,14 @@
           list.appendChild(btn);
         });
       }
+
       function handleAnswer(selectedBtn, q) {
         if (state.answered) return;
         state.answered = true;
+
         var buttons = document.querySelectorAll("#optionsList .option-btn");
         buttons.forEach(function (b) { b.disabled = true; });
+
         if (selectedBtn.dataset.correct === "1") {
           state.score++;
           selectedBtn.classList.add("correct");
@@ -478,22 +523,28 @@
             if (b.dataset.correct === "1") b.classList.add("correct");
           });
         }
+
         document.getElementById("quizLiveScore").textContent = "Правильно: " + state.score;
+
         var expBox = document.getElementById("explanationBox");
         expBox.innerHTML =
-          "Пояснение: " + (q.explanation || "") +
-          (q.source ? 'Источник: ' + q.source + '' : "");
+          "<strong>Пояснение:</strong> " + (q.explanation || "") +
+          (q.source ? '<div style="margin-top:6px;font-size:12.5px;color:var(--text-muted);font-style:italic;">Источник: ' + q.source + '</div>' : "");
         expBox.classList.remove("hidden");
+
         var nextBtn = document.getElementById("nextBtn");
         nextBtn.textContent = state.index + 1 < state.questions.length ? "Следующий вопрос" : "Завершить тест";
         nextBtn.classList.remove("hidden");
       }
+
       function showResults() {
         var total = state.questions.length;
         var pct = Math.round((state.score / total) * 100);
+
         if (state.mode === "chapter" && state.chapterId) {
           saveProgress(state.chapterId, state.score, total);
         }
+
         document.getElementById("resultScore").textContent = state.score + " / " + total + " (" + pct + "%)";
         var msg = pct >= 85
           ? "МашаАллах! Отличное усвоение материала по исламской этике и благонравию."
@@ -501,9 +552,11 @@
             ? "Хороший результат! Глава зачтена, но можно повторить тонкие моменты по шпаргалке."
             : "Рекомендуем внимательно прочитать конспект-шпаргалку по этой главе и пройти тест повторно.";
         document.getElementById("resultMessage").textContent = msg;
+
         updateTopNav("result");
         showView("resultView");
       }
+
       document.getElementById("backFromCheatBtn").addEventListener("click", function () { renderMenu(); showView("menuView"); });
       document.getElementById("cheatToQuizBtn").addEventListener("click", function () {
         if (state.chapterId) startChapterQuiz(state.chapterId);

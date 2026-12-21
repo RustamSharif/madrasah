@@ -83,15 +83,22 @@
   }
 
   function fixLegalModalEmail() {
-    var mailLinks = document.querySelectorAll('a[href^="mailto:"]');
+    var mailLinks = document.querySelectorAll('a[href^="mailto:"], a[href*="madrasah_support_bot"]');
     for (var i = 0; i < mailLinks.length; i++) {
-      mailLinks[i].href = TG_URL;
-      mailLinks[i].target = "_blank";
-      mailLinks[i].textContent = "@" + SUPPORT_BOT + " (Telegram)";
-      mailLinks[i].onclick = function (e) {
-        e.preventDefault();
-        openSupportTelegram();
-      };
+      var link = mailLinks[i];
+      var parentLi = link.closest("li") || link.parentElement;
+      if (parentLi && parentLi.textContent.indexOf("электронную почту") !== -1) {
+        parentLi.innerHTML =
+          '<strong>Дополнительный канал связи:</strong> по официальным вопросам и предложениям вы также можете написать в поддержку ' +
+          '<a href="' + TG_URL + '" target="_blank" style="color:#1F523F;font-weight:700;text-decoration:underline;">@' + SUPPORT_BOT + ' (Telegram)</a>.';
+        var newLink = parentLi.querySelector("a");
+        if (newLink) {
+          newLink.onclick = function (e) {
+            e.preventDefault();
+            openSupportTelegram();
+          };
+        }
+      }
     }
   }
 
