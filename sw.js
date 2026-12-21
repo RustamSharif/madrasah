@@ -1,4 +1,4 @@
-const CACHE_NAME = "madrasah-cache-v20261221-26"; // Версия кэша, меняем при обновлении файлов библиотеки
+const CACHE_NAME = "madrasah-cache-v20261221-27"; // Версия кэша, меняем при обновлении файлов библиотеки
 
 const ASSETS_TO_CACHE = [
   "./",
@@ -95,8 +95,8 @@ self.addEventListener("activate", (event) => {
 
 // Перехват запросов: жёстко обходим дисковый кэш браузера (Яндекс, Chrome, Telegram) для основных файлов
 self.addEventListener("fetch", (event) => {
-  if (event.request.url.endsWith(".mp3")) return;
   if (event.request.method !== "GET") return;
+  if (event.request.url.endsWith(".mp3")) return;
   if (!event.request.url.startsWith("http")) return;
   const url = new URL(event.request.url);
   const isCoreFile =
@@ -104,6 +104,7 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith(".html") ||
     url.pathname.endsWith(".css") ||
     url.pathname.endsWith("auth.js");
+
 
   let networkReq = event.request;
   if (isCoreFile) {
