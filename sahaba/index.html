@@ -390,7 +390,7 @@
             '<span class="chapter-num-box">' + ch.num + '</span>' +
             '<div class="chapter-title-wrap">' +
             '<div class="chapter-title-row">' +
-            '<div class="chapter-title">' + ch.title + '</div>' +
+            '<div class="chapter-title">' + ch.title.replace(/\s+ﷺ/g, "\u00A0ﷺ") + '</div>' +
             '<span class="' + statusClass + '">' + statusText + '</span>' +
             '</div>' +
             '</div>' +

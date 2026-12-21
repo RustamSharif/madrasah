@@ -335,6 +335,13 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
+
+    .arab-word.speaking {
+      background-color: #D4AF37;
+      color: #0E1611 !important;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(212, 175, 55, 0.45);
+    }
   </style>
 </head>
 
@@ -549,6 +556,9 @@
         try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) { }
         document.getElementById("playPauseBtn").textContent = "▶";
         document.getElementById("ttsBtn").classList.remove("active");
+        document.querySelectorAll("#arabicBox .arab-word.speaking").forEach(function (el) {
+          el.classList.remove("speaking");
+        });
       }
 
       function renderGroups() {
@@ -797,10 +807,28 @@
       audio.addEventListener("timeupdate", function () {
         document.getElementById("audioTime").textContent = formatTime(audio.currentTime) + " / " + formatTime(audio.duration);
         if (audio.duration > 0) {
-          document.getElementById("audioSeek").value = Math.round((audio.currentTime / audio.duration) * 100);
+          var ratio = audio.currentTime / audio.duration;
+          document.getElementById("audioSeek").value = Math.round(ratio * 100);
+
+          var wordSpans = document.querySelectorAll("#arabicBox .arab-word");
+          if (wordSpans.length > 0) {
+            var activeIdx = Math.min(wordSpans.length - 1, Math.floor(ratio * wordSpans.length));
+            for (var i = 0; i < wordSpans.length; i++) {
+              if (i === activeIdx) {
+                if (!wordSpans[i].classList.contains("speaking")) {
+                  wordSpans[i].classList.add("speaking");
+                }
+              } else {
+                wordSpans[i].classList.remove("speaking");
+              }
+            }
+          }
         }
       });
       audio.addEventListener("ended", function () {
+        document.querySelectorAll("#arabicBox .arab-word.speaking").forEach(function (el) {
+          el.classList.remove("speaking");
+        });
         if (!state.loop) document.getElementById("playPauseBtn").textContent = "▶";
       });
       document.getElementById("audioSeek").addEventListener("input", function (e) {
