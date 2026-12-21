@@ -1,403 +1,546 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>История сподвижников Пророка ﷺ</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="../style.css?v=20261221" />
-  <script src="../auth.js?v=20261201"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="../auth.js?v=20261204"></script>
   <style>
-    .progress-bar-bg {
-      width: 100%;
-      height: 8px;
-      background: #C7D4C9;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 14px;
+    .top-progress-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 20px;
+      background-color: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
     }
-    .progress-bar-fill {
-      height: 100%;
-      background: #1F523F;
-      width: 0%;
-      transition: width 0.25s ease;
-    }
-    .options-list {
+
+    .chapter-card-top {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 14px;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
     }
-    .explanation-box {
-      margin-top: 14px;
-      padding: 13px 14px;
-      background: #DCE5DD;
-      border-left: 4px solid #1F523F;
-      border-radius: 10px;
+
+    .chapter-num-box {
+      flex: 0 0 32px;
+      height: 32px;
+      border-radius: 9px;
+      background-color: var(--item-bg);
+      border: 1px solid var(--border-color);
+      color: var(--primary);
       font-size: 14px;
-      line-height: 1.5;
-      color: #1A281F;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
     }
-    .cheat-content h3, .cheat-content h4 {
-      color: #1F523F;
+
+    .chapter-title-wrap {
+      flex: 1;
+    }
+
+    .chapter-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .chapter-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    .chapter-status {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--item-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+
+    .chapter-status.passed {
+      background: var(--correct-bg);
+      color: var(--correct-text);
+      border-color: var(--correct-border);
+    }
+
+    .cheat-body h3 {
+      margin-top: 0;
+      color: var(--primary);
+      font-size: 18px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    .cheat-body h4 {
       margin: 14px 0 6px;
+      font-size: 15.5px;
+      color: var(--primary);
     }
-    .cheat-content p, .cheat-content li {
+
+    .cheat-body ul,
+    .cheat-body ol {
+      padding-left: 20px;
+      margin: 8px 0;
+    }
+
+    .cheat-body li {
+      margin-bottom: 7px;
       font-size: 14.5px;
-      line-height: 1.55;
     }
-    .cheat-content ul {
-      padding-left: 18px;
+
+    .quiz-subbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
     }
-    .hidden { display: none !important; }
+
+    .q-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .result-box {
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    .result-score {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 10px 0;
+    }
   </style>
 </head>
+
 <body>
   <div class="container">
     <div class="top-nav">
-      <a href="../index.html" id="backLink" class="back-btn">Назад</a>
+      <a href="../index.html" id="topLeftBtn" class="back-btn">Назад</a>
+      <span class="top-progress-pill" id="topProgressPill">Пройдено: 0 / 10</span>
+      <button type="button" id="topRightBtn" class="btn btn-primary hidden"></button>
     </div>
 
-    <div class="header">
+    <div class="course-header" id="courseHeader">
       <h1>История сподвижников Пророка ﷺ</h1>
       <p>Праведные халифы, выдающиеся сподвижники, ансары и сподвижницы</p>
       <div class="stats-bar">
-        <span class="stat-pill" id="statSummary">10 глав • 10 шпаргалок • 150 вопросов</span>
-        <span class="stat-pill" id="statProgress">Пройдено: 0 / 10</span>
+        <span class="stat-pill" id="statChapters">10 глав</span>
+        <span class="stat-pill" id="statCheats">10 шпаргалок</span>
+        <span class="stat-pill" id="statQuestions">150 вопросов</span>
       </div>
     </div>
 
     <div id="menuView">
-      <div id="chaptersList"></div>
-      <div class="card" style="text-align:center;margin-top:16px;">
-        <h3 style="margin:0 0 6px;font-size:17px;">Итоговый зачёт по курсу</h3>
-        <p style="margin:0 0 12px;font-size:13.5px;color:#435749;">30 случайных вопросов из всех загруженных глав курса</p>
-        <button type="button" class="btn btn-primary" id="finalExamBtn" onclick="startFinalExam()">🎓 Начать итоговый зачёт</button>
+      <div class="chapters-grid" id="chaptersGrid"></div>
+      <div class="exam-card" style="text-align:center; margin-top:14px;">
+        <h3 style="margin:0 0 6px; color:var(--primary);">🎓 Итоговый зачёт по курсу</h3>
+        <p style="margin:0 0 14px; font-size:13.5px; color:var(--text-muted);">
+          30 случайных вопросов из всех загруженных глав курса
+        </p>
+        <button class="btn btn-primary" id="startExamBtn">📝 Начать итоговый зачёт (30 вопросов)</button>
       </div>
     </div>
 
-    <div id="quizView" class="hidden">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:700;color:#1F523F;">
-          <span id="quizChapterLabel">Глава</span>
-          <span id="quizCounter">Вопрос 1 / 15</span>
-        </div>
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill" id="quizProgressFill"></div>
-        </div>
-        <div id="questionText" style="font-size:16.5px;font-weight:700;line-height:1.45;margin-bottom:10px;"></div>
-        <div class="options-list" id="optionsContainer"></div>
-        <div id="explanationBox" class="explanation-box hidden"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;">
-          <button type="button" class="btn btn-cheat" onclick="exitQuiz()">К списку глав</button>
-          <button type="button" class="btn btn-primary hidden" id="nextBtn" onclick="nextQuestion()">Дальше</button>
-        </div>
+    <div id="cheatView" class="panel hidden">
+      <div class="cheat-body" id="cheatContent"></div>
+      <div class="chapter-actions" style="margin-top:16px;">
+        <button type="button" class="btn btn-outline" id="backFromCheatBtn">Назад</button>
+        <button type="button" class="btn btn-primary" id="cheatToQuizBtn">📝 Пройти тест</button>
       </div>
     </div>
 
-    <div id="resultView" class="hidden">
-      <div class="card" style="text-align:center;">
-        <div style="font-size:42px;margin-bottom:8px;" id="resultEmoji">🏆</div>
-        <h2 style="margin:0 0 6px;font-size:20px;" id="resultTitle">Тест завершён</h2>
-        <p style="margin:0 0 14px;font-size:15px;color:#435749;" id="resultScoreText"></p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <button type="button" class="btn btn-cheat" onclick="retryQuiz()">Пройти заново</button>
-          <button type="button" class="btn btn-primary" onclick="exitQuiz()">К списку глав</button>
-        </div>
+    <div id="quizView" class="panel hidden">
+      <div class="quiz-subbar">
+        <span id="quizChapterLabel">Глава 1</span>
+        <span id="qCounter">Вопрос 1 / 15</span>
+      </div>
+      <div class="q-meta" id="qMeta"></div>
+      <div class="question-text" id="qText"></div>
+      <div class="options-list" id="optionsList"></div>
+      <div class="explanation-box hidden" id="explanationBox"></div>
+      <div class="quiz-footer">
+        <span style="font-weight:600; font-size:13.5px; color:var(--text-muted);" id="quizLiveScore">Правильно: 0</span>
+        <button class="btn btn-primary hidden" id="nextBtn">Следующий вопрос</button>
       </div>
     </div>
-  </div>
 
-  <div id="cheatModal" class="modal-overlay" style="display: none;" onclick="if(event.target===this) closeCheatModal()">
-    <div class="modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid #8FA695;padding-bottom:8px;">
-        <h3 style="margin:0;font-size:17px;color:#1F523F;" id="cheatModalTitle">📖 Конспект-шпаргалка</h3>
-        <button type="button" class="btn btn-cheat" style="width:auto;padding:5px 12px;" onclick="closeCheatModal()">Закрыть</button>
+    <div id="resultView" class="panel hidden">
+      <div class="result-box">
+        <h2 style="margin:0 0 6px;">Тест завершён!</h2>
+        <div class="result-score" id="resultScore">15 / 15</div>
+        <p id="resultMessage" style="color:var(--text-muted); margin-bottom:18px; font-size:14.5px;"></p>
+        <div class="chapter-actions">
+          <button class="btn btn-outline" id="resultBackBtn">К списку глав</button>
+          <button class="btn btn-primary" id="retryBtn">Пройти ещё раз</button>
+        </div>
       </div>
-      <div id="cheatModalBody" class="cheat-content"></div>
     </div>
   </div>
 
   <script>
-    window.SAHABA_CHAPTERS = [];
-    window.registerSahabaPart = function(items) {
-      if (Array.isArray(items)) {
-        items.forEach(function(item) {
-          if (item && item.id) {
-            var idx = window.SAHABA_CHAPTERS.findIndex(function(x) { return x.id === item.id; });
-            if (idx >= 0) window.SAHABA_CHAPTERS[idx] = item;
-            else window.SAHABA_CHAPTERS.push(item);
+    window.SAHABA_DATA = { chapters: new Array(), cheatsheets: {}, questions: new Array() };
+    window.registerSahabaPart = function (arr) {
+      if (!Array.isArray(arr)) return;
+      for (var i = 0; i < arr.length; i++) {
+        var item = arr[i];
+        var chId = "ch_" + item.id;
+        var titleMatch = (item.summary || "").match(/<h3[^>]*>\s*1\.\s*([^<]+)<\/h3>/i);
+        var cleanTitle = titleMatch ? titleMatch[1].trim() : ("Глава " + item.id);
+        window.SAHABA_DATA.chapters.push({ id: chId, num: item.id, title: cleanTitle });
+        if (item.summary) {
+          window.SAHABA_DATA.cheatsheets[chId] = item.summary;
+        }
+        if (Array.isArray(item.questions)) {
+          for (var j = 0; j < item.questions.length; j++) {
+            var q = item.questions[j];
+            window.SAHABA_DATA.questions.push({
+              chapter: chId,
+              question: q.q || q.question || "",
+              options: q.options || new Array(),
+              correct: q.correct || 0,
+              explanation: q.explanation || ""
+            });
           }
-        });
+        }
       }
     };
   </script>
-  <script src="sahaba_part1.js?v=1"></script>
-  <script src="sahaba_part2.js?v=1"></script>
-  <script src="sahaba_part3.js?v=1"></script>
-  <script src="sahaba_part4.js?v=1"></script>
-
+  <script src="sahaba_part1.js?v=20261204"></script>
+  <script src="sahaba_part2.js?v=20261204"></script>
+  <script src="sahaba_part3.js?v=20261204"></script>
+  <script src="sahaba_part4.js?v=20261204"></script>
   <script>
-    var CHAPTERS_META = [
-      { id: 1, title: "Кто такие сподвижники (Сахабы): их достоинства и степени", sub: "Определение сахаба, достоинства в Коране и Сунне, мухаджиры и ансары, справедливость сподвижников" },
-      { id: 2, title: "Абу Бакр ас-Сиддик — первый праведный халиф", sub: "Принятие Ислама, переселение в пещере Саур, борьба с вероотступничеством и сбор Корана" },
-      { id: 3, title: "Умар ибн аль-Хаттаб аль-Фарук — второй праведный халиф", sub: "Принятие Ислама, справедливость правления, государственные реформы и календарь хиджры" },
-      { id: 4, title: "Усман ибн Аффан Зу-н-Нурайн — третий праведный халиф", sub: "Обладатель двух светов, щедрость на пути Аллаха, эталонный список Корана и стойкость в испытаниях" },
-      { id: 5, title: "Али ибн Абу Талиб — четвёртый праведный халиф", sub: "Воспитание в доме Пророка ﷺ, мужество, глубина знаний и мудрость правления" },
-      { id: 6, title: "Десять обрадованных Раем (Аль-'Ашара аль-Мубашшара)", sub: "Тальха, аз-Зубайр, Абдуррахман ибн Ауф, Са'д ибн Абу Ваккас, Са'ид ибн Зайд и Абу Убайда" },
-      { id: 7, title: "Выдающиеся сподвижники из числа мухаджиров и знатоков наук", sub: "Ибн Мас'уд, Ибн Аббас, Ибн Умар, Абу Хурайра, Биляль, Сальман аль-Фариси и Муаз ибн Джабаль" },
-      { id: 8, title: "Выдающиеся сподвижники из числа ансаров (жителей Медины)", sub: "Са'д ибн Муаз, Са'д ибн Убада, Убайй ибн Ка'б, Зайд ибн Сабит, Анас ибн Малик и Абу Айюб" },
-      { id: 9, title: "Матери правоверных (Уммахат аль-Му'минин)", sub: "Хадиджа бинт Хувайлид, Аиша ас-Сиддика, Хафса, Умм Саляма и другие жёны Пророка ﷺ" },
-      { id: 10, title: "Выдающиеся сподвижницы (Сахабият): мухаджирки и ансарки", sub: "Фатима аз-Захра, Асма бинт Абу Бакр, Умм Сулейм, Нусайба бинт Ка'б и Сумайя" }
-    ];
-    var STORAGE_KEY = "madrasah_sahaba_scores_v1";
-    var currentQuestions = [];
-    var currentIndex = 0;
-    var currentScore = 0;
-    var currentMode = "chapter";
-    var currentChapterId = null;
-    var answeredCurrent = false;
-    var targetCorrectSlot = 0;
+    (function () {
+      var STORAGE_KEY = "madrasah_sahaba_progress_v1";
+      var data = window.SAHABA_DATA || { chapters: new Array(), cheatsheets: {}, questions: new Array() };
 
-    function getScores() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
-      catch (e) { return {}; }
-    }
+      var state = {
+        mode: "chapter",
+        chapterId: null,
+        questions: new Array(),
+        index: 0,
+        score: 0,
+        answered: false,
+        slotCursor: 0
+      };
 
-    function saveScore(chapId, score, total) {
-      var scores = getScores();
-      var prev = scores[chapId];
-      if (!prev || score >= prev.score) {
-        scores[chapId] = { score: score, total: total };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+      function getProgress() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+        catch (e) { return {}; }
       }
-    }
 
-    function getLoadedChapter(id) {
-      return window.SAHABA_CHAPTERS.find(function(c) { return Number(c.id) === Number(id); });
-    }
-
-    function renderChapters() {
-      var scores = getScores();
-      var totalChapters = CHAPTERS_META.length;
-      var loadedCount = 0;
-      var totalQuestions = 0;
-      var passedCount = 0;
-
-      var html = CHAPTERS_META.map(function(meta) {
-        var loaded = getLoadedChapter(meta.id);
-        var qCount = loaded && Array.isArray(loaded.questions) ? loaded.questions.length : 0;
-        if (qCount > 0) {
-          loadedCount++;
-          totalQuestions += qCount;
+      function saveProgress(chapterId, score, total) {
+        var prog = getProgress();
+        var prev = prog[chapterId];
+        if (!prev || score >= prev.score) {
+          prog[chapterId] = { score: score, total: total, passed: score >= Math.ceil(total * 0.7) };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
         }
-        var saved = scores[meta.id];
-        if (saved && saved.score >= Math.ceil(saved.total * 0.7)) passedCount++;
+      }
 
-        var badgeHtml = saved
-          ? '<span style="font-size:12px;font-weight:700;color:#16793E;">Результат: ' + saved.score + ' / ' + saved.total + '</span>'
-          : '<span style="font-size:12px;font-weight:700;color:#1F523F;">' + (qCount > 0 ? 'Вопросов: ' + qCount : 'Ожидает загрузки') + '</span>';
+      function updateTopNav(viewMode) {
+        var leftBtn = document.getElementById("topLeftBtn");
+        var progressPill = document.getElementById("topProgressPill");
+        var rightBtn = document.getElementById("topRightBtn");
+        var header = document.getElementById("courseHeader");
 
-        return '<div class="chapter-card">' +
-          '<div class="chapter-info">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
-              '<span style="font-size:12px;font-weight:700;color:#435749;">Глава ' + meta.id + '</span>' +
-              badgeHtml +
+        if (viewMode === "menu") {
+          header.classList.remove("hidden");
+          leftBtn.href = "../index.html";
+          leftBtn.onclick = null;
+          progressPill.classList.remove("hidden");
+          rightBtn.classList.add("hidden");
+        } else if (viewMode === "cheat") {
+          header.classList.add("hidden");
+          leftBtn.href = "#";
+          leftBtn.onclick = function (e) { e.preventDefault(); renderMenu(); showView("menuView"); };
+          progressPill.classList.add("hidden");
+          rightBtn.classList.remove("hidden");
+          rightBtn.className = "btn btn-primary";
+          rightBtn.textContent = "📝 Тест";
+          rightBtn.onclick = function () { if (state.chapterId) startChapterQuiz(state.chapterId); };
+        } else if (viewMode === "quiz") {
+          header.classList.add("hidden");
+          leftBtn.href = "#";
+          leftBtn.onclick = function (e) { e.preventDefault(); renderMenu(); showView("menuView"); };
+          progressPill.classList.add("hidden");
+          var hasCheat = state.mode === "chapter" && state.chapterId && data.cheatsheets[state.chapterId];
+          if (hasCheat) {
+            rightBtn.classList.remove("hidden");
+            rightBtn.className = "btn btn-cheat";
+            rightBtn.textContent = "📖 Шпаргалка";
+            rightBtn.onclick = function () { openCheatsheet(state.chapterId); };
+          } else {
+            rightBtn.classList.add("hidden");
+          }
+        } else if (viewMode === "result") {
+          header.classList.add("hidden");
+          leftBtn.href = "#";
+          leftBtn.onclick = function (e) { e.preventDefault(); renderMenu(); showView("menuView"); };
+          progressPill.classList.add("hidden");
+          rightBtn.classList.add("hidden");
+        }
+      }
+
+      function showView(viewId) {
+        var views = ["menuView", "cheatView", "quizView", "resultView"];
+        for (var i = 0; i < views.length; i++) {
+          document.getElementById(views[i]).classList.add("hidden");
+        }
+        document.getElementById(viewId).classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function shuffle(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function buildBalancedOptions(q) {
+        var opts = Array.isArray(q.options) ? q.options : new Array();
+        var items = opts.map(function (text, idx) {
+          return { text: text, isCorrect: idx === q.correct };
+        });
+        var correctItem = items.find(function (x) { return x.isCorrect; }) || items[0];
+        var wrongItems = shuffle(items.filter(function (x) { return !x.isCorrect; }));
+        var targetSlot = items.length > 0 ? (state.slotCursor % items.length) : 0;
+        state.slotCursor++;
+
+        var result = new Array();
+        var wPtr = 0;
+        for (var i = 0; i < items.length; i++) {
+          if (i === targetSlot) result.push(correctItem);
+          else result.push(wrongItems[wPtr++]);
+        }
+        return result;
+      }
+
+      function updateStats() {
+        var chapters = data.chapters || new Array();
+        var questions = data.questions || new Array();
+        var cheatsCount = Object.keys(data.cheatsheets || {}).length;
+        var prog = getProgress();
+        var passedCount = 0;
+
+        chapters.forEach(function (ch) {
+          if (prog[ch.id] && prog[ch.id].passed) passedCount++;
+        });
+
+        document.getElementById("statChapters").textContent = chapters.length + " глав";
+        document.getElementById("statCheats").textContent = cheatsCount + " шпаргалок";
+        document.getElementById("statQuestions").textContent = questions.length + " вопросов";
+        document.getElementById("topProgressPill").textContent = "Пройдено: " + passedCount + " / " + chapters.length;
+      }
+
+      function renderMenu() {
+        updateStats();
+        updateTopNav("menu");
+        var grid = document.getElementById("chaptersGrid");
+        grid.innerHTML = "";
+        var prog = getProgress();
+        var chapters = data.chapters || new Array();
+        var questions = data.questions || new Array();
+
+        chapters.forEach(function (ch) {
+          var chQuestions = questions.filter(function (q) { return q.chapter === ch.id; });
+          var hasCheat = Boolean(data.cheatsheets && data.cheatsheets[ch.id]);
+          var p = prog[ch.id];
+
+          var statusText = p ? (p.score + "/" + p.total) : "Не пройдено";
+          var statusClass = (p && p.passed) ? "chapter-status passed" : "chapter-status";
+
+          var card = document.createElement("div");
+          card.className = "chapter-card";
+          card.innerHTML =
+            '<div class="chapter-card-top">' +
+            '<span class="chapter-num-box">' + ch.num + '</span>' +
+            '<div class="chapter-title-wrap">' +
+            '<div class="chapter-title-row">' +
+            '<div class="chapter-title">' + ch.title + '</div>' +
+            '<span class="' + statusClass + '">' + statusText + '</span>' +
             '</div>' +
-            '<div class="chapter-title">' + meta.title + '</div>' +
-            '<div class="chapter-meta">' + meta.sub + '</div>' +
-          '</div>' +
-          '<div class="chapter-actions">' +
-            '<button type="button" class="btn btn-cheat" ' + (qCount === 0 ? 'disabled style="opacity:0.55;"' : '') + ' onclick="openCheatSheet(' + meta.id + ')">📖 Шпаргалка</button>' +
-            '<button type="button" class="btn btn-primary" ' + (qCount === 0 ? 'disabled style="opacity:0.55;"' : '') + ' onclick="startChapterQuiz(' + meta.id + ')">📝 Тест</button>' +
-          '</div>' +
-        '</div>';
-      }).join("");
+            '</div>' +
+            '</div>' +
+            '<div class="chapter-actions">' +
+            (hasCheat ? '<button type="button" class="btn btn-cheat" data-cheat="' + ch.id + '">📖 Шпаргалка</button>' : '') +
+            '<button type="button" class="btn btn-primary" data-quiz="' + ch.id + '">📝 Тест (' + chQuestions.length + ')</button>' +
+            '</div>';
 
-      document.getElementById("chaptersList").innerHTML = html;
-      document.getElementById("statSummary").textContent = loadedCount + " из " + totalChapters + " глав • " + totalQuestions + " вопросов";
-      document.getElementById("statProgress").textContent = "Пройдено: " + passedCount + " / " + totalChapters;
-    }
+          grid.appendChild(card);
+        });
 
-    function openCheatSheet(id) {
-      var meta = CHAPTERS_META.find(function(m) { return m.id === id; });
-      var loaded = getLoadedChapter(id);
-      if (!loaded) return;
-      document.getElementById("cheatModalTitle").textContent = "📖 " + (meta ? meta.title : "Конспект");
-      document.getElementById("cheatModalBody").innerHTML = loaded.summary || "<p>Конспект подготавливается.</p>";
-      document.getElementById("cheatModal").style.display = "flex";
-    }
-
-    function closeCheatModal() {
-      document.getElementById("cheatModal").style.display = "none";
-    }
-
-    function shuffleArray(arr) {
-      var copy = arr.slice();
-      for (var i = copy.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var tmp = copy[i];
-        copy[i] = copy[j];
-        copy[j] = tmp;
-      }
-      return copy;
-    }
-
-    function startChapterQuiz(id) {
-      var loaded = getLoadedChapter(id);
-      var meta = CHAPTERS_META.find(function(m) { return m.id === id; });
-      if (!loaded || !Array.isArray(loaded.questions) || loaded.questions.length === 0) return;
-
-      currentMode = "chapter";
-      currentChapterId = id;
-      currentQuestions = shuffleArray(loaded.questions);
-      currentIndex = 0;
-      currentScore = 0;
-      targetCorrectSlot = Math.floor(Math.random() * 4);
-
-      document.getElementById("quizChapterLabel").textContent = meta ? ("Глава " + meta.id) : "Тест";
-      document.getElementById("menuView").classList.add("hidden");
-      document.getElementById("resultView").classList.add("hidden");
-      document.getElementById("quizView").classList.remove("hidden");
-      renderQuestion();
-    }
-
-    function startFinalExam() {
-      var pool = [];
-      window.SAHABA_CHAPTERS.forEach(function(ch) {
-        if (Array.isArray(ch.questions)) {
-          ch.questions.forEach(function(q) { pool.push(q); });
-        }
-      });
-      if (pool.length === 0) return;
-
-      currentMode = "exam";
-      currentChapterId = null;
-      currentQuestions = shuffleArray(pool).slice(0, Math.min(30, pool.length));
-      currentIndex = 0;
-      currentScore = 0;
-      targetCorrectSlot = Math.floor(Math.random() * 4);
-
-      document.getElementById("quizChapterLabel").textContent = "🎓 Итоговый зачёт";
-      document.getElementById("menuView").classList.add("hidden");
-      document.getElementById("resultView").classList.add("hidden");
-      document.getElementById("quizView").classList.remove("hidden");
-      renderQuestion();
-    }
-
-    function renderQuestion() {
-      answeredCurrent = false;
-      var qObj = currentQuestions[currentIndex];
-      var total = currentQuestions.length;
-
-      document.getElementById("quizCounter").textContent = "Вопрос " + (currentIndex + 1) + " / " + total;
-      document.getElementById("quizProgressFill").style.width = Math.round(((currentIndex) / total) * 100) + "%";
-      document.getElementById("questionText").textContent = qObj.q;
-
-      var expBox = document.getElementById("explanationBox");
-      expBox.classList.add("hidden");
-      expBox.innerHTML = "";
-      document.getElementById("nextBtn").classList.add("hidden");
-
-      var mappedOptions = qObj.options.map(function(optText, idx) {
-        return { text: optText, isCorrect: idx === Number(qObj.correct) };
-      });
-
-      var correctOpt = mappedOptions.find(function(o) { return o.isCorrect; });
-      var wrongOpts = shuffleArray(mappedOptions.filter(function(o) { return !o.isCorrect; }));
-      var slot = (targetCorrectSlot + currentIndex) % mappedOptions.length;
-      var finalOptions = [];
-      var wIdx = 0;
-      for (var i = 0; i < mappedOptions.length; i++) {
-        if (i === slot && correctOpt) finalOptions.push(correctOpt);
-        else finalOptions.push(wrongOpts[wIdx++]);
+        grid.querySelectorAll("[data-cheat]").forEach(function (btn) {
+          btn.addEventListener("click", function () { openCheatsheet(btn.getAttribute("data-cheat")); });
+        });
+        grid.querySelectorAll("[data-quiz]").forEach(function (btn) {
+          btn.addEventListener("click", function () { startChapterQuiz(btn.getAttribute("data-quiz")); });
+        });
       }
 
-      var container = document.getElementById("optionsContainer");
-      container.innerHTML = "";
-      finalOptions.forEach(function(opt) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "option-btn";
-        btn.textContent = opt.text;
-        btn.onclick = function() { handleAnswer(btn, opt.isCorrect, finalOptions, qObj.explanation); };
-        container.appendChild(btn);
-      });
-    }
-
-    function handleAnswer(clickedBtn, isCorrect, finalOptions, explanation) {
-      if (answeredCurrent) return;
-      answeredCurrent = true;
-
-      var allBtns = document.querySelectorAll("#optionsContainer .option-btn");
-      allBtns.forEach(function(b, idx) {
-        b.disabled = true;
-        if (finalOptions[idx].isCorrect) b.classList.add("correct");
-      });
-
-      if (isCorrect) {
-        currentScore++;
-      } else {
-        clickedBtn.classList.add("wrong");
+      function openCheatsheet(chapterId) {
+        state.chapterId = chapterId;
+        var html = (data.cheatsheets && data.cheatsheets[chapterId]) || "<p>Конспект для этой главы готовится.</p>";
+        var questions = data.questions || new Array();
+        var count = questions.filter(function (q) { return q.chapter === chapterId; }).length;
+        document.getElementById("cheatContent").innerHTML = html;
+        document.getElementById("cheatToQuizBtn").textContent = "📝 Пройти тест (" + count + " вопросов)";
+        updateTopNav("cheat");
+        showView("cheatView");
       }
 
-      if (explanation) {
-        var expBox = document.getElementById("explanationBox");
-        expBox.innerHTML = "<strong>Разбор:</strong> " + explanation;
-        expBox.classList.remove("hidden");
-      }
+      function startChapterQuiz(chapterId) {
+        var questions = data.questions || new Array();
+        var chapters = data.chapters || new Array();
+        var chQuestions = questions.filter(function (q) { return q.chapter === chapterId; });
+        if (!chQuestions.length) { alert("Для этой главы пока нет вопросов."); return; }
+        var chObj = chapters.find(function (c) { return c.id === chapterId; });
 
-      document.getElementById("quizProgressFill").style.width = Math.round(((currentIndex + 1) / currentQuestions.length) * 100) + "%";
-      document.getElementById("nextBtn").classList.remove("hidden");
-    }
+        state.mode = "chapter";
+        state.chapterId = chapterId;
+        state.questions = shuffle(chQuestions);
+        state.index = 0;
+        state.score = 0;
+        state.slotCursor = Math.floor(Math.random() * 4);
 
-    function nextQuestion() {
-      currentIndex++;
-      if (currentIndex < currentQuestions.length) {
+        document.getElementById("quizChapterLabel").textContent = chObj ? ("Глава " + chObj.num) : chapterId;
+        updateTopNav("quiz");
+        showView("quizView");
         renderQuestion();
-      } else {
-        showResults();
-      }
-    }
-
-    function showResults() {
-      var total = currentQuestions.length;
-      var pct = Math.round((currentScore / total) * 100);
-      if (currentMode === "chapter" && currentChapterId !== null) {
-        saveScore(currentChapterId, currentScore, total);
       }
 
-      document.getElementById("resultEmoji").textContent = pct >= 80 ? "🏆" : (pct >= 60 ? "📘" : "🔄");
-      document.getElementById("resultTitle").textContent = pct >= 80 ? "Отличный результат!" : (pct >= 60 ? "Хороший результат!" : "Стоит повторить шпаргалку");
-      document.getElementById("resultScoreText").textContent = "Верных ответов: " + currentScore + " из " + total + " (" + pct + "%)";
+      function startFinalExam() {
+        var all = data.questions || new Array();
+        if (!all.length) return;
+        state.mode = "exam";
+        state.chapterId = null;
+        state.questions = shuffle(all).slice(0, 30);
+        state.index = 0;
+        state.score = 0;
+        state.slotCursor = Math.floor(Math.random() * 4);
 
-      document.getElementById("quizView").classList.add("hidden");
-      document.getElementById("resultView").classList.remove("hidden");
-    }
-
-    function retryQuiz() {
-      if (currentMode === "chapter" && currentChapterId !== null) startChapterQuiz(currentChapterId);
-      else startFinalExam();
-    }
-
-    function exitQuiz() {
-      document.getElementById("quizView").classList.add("hidden");
-      document.getElementById("resultView").classList.add("hidden");
-      document.getElementById("menuView").classList.remove("hidden");
-      renderChapters();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    document.addEventListener("DOMContentLoaded", function() {
-      var uid = new URLSearchParams(window.location.search).get("uid");
-      if (uid) {
-        document.getElementById("backLink").href = "../index.html?uid=" + encodeURIComponent(uid);
+        document.getElementById("quizChapterLabel").textContent = "Итоговый зачёт";
+        updateTopNav("quiz");
+        showView("quizView");
+        renderQuestion();
       }
-      if (typeof protectCoursePage === "function") {
-        protectCoursePage("sahaba");
+
+      function renderQuestion() {
+        state.answered = false;
+        var q = state.questions[state.index];
+        var chapters = data.chapters || new Array();
+        var ch = chapters.find(function (c) { return c.id === q.chapter; });
+
+        document.getElementById("qCounter").textContent = "Вопрос " + (state.index + 1) + " из " + state.questions.length;
+        document.getElementById("quizLiveScore").textContent = "Правильно: " + state.score;
+        document.getElementById("qMeta").textContent = ch ? ("Глава " + ch.num + " • " + ch.title) : "";
+        document.getElementById("qText").textContent = q.question;
+
+        var expBox = document.getElementById("explanationBox");
+        expBox.classList.add("hidden");
+        expBox.innerHTML = "";
+        document.getElementById("nextBtn").classList.add("hidden");
+        var list = document.getElementById("optionsList");
+        list.innerHTML = "";
+        var balancedOptions = buildBalancedOptions(q);
+        balancedOptions.forEach(function (optObj) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.textContent = optObj.text;
+          btn.dataset.correct = optObj.isCorrect ? "1" : "0";
+          btn.addEventListener("click", function () { handleAnswer(btn, q); });
+          list.appendChild(btn);
+        });
       }
-      renderChapters();
-    });
+      function handleAnswer(selectedBtn, q) {
+        if (state.answered) return;
+        state.answered = true;
+        var buttons = document.querySelectorAll("#optionsList .option-btn");
+        buttons.forEach(function (b) { b.disabled = true; });
+        if (selectedBtn.dataset.correct === "1") {
+          state.score++;
+          selectedBtn.classList.add("correct");
+        } else {
+          selectedBtn.classList.add("wrong");
+          buttons.forEach(function (b) {
+            if (b.dataset.correct === "1") b.classList.add("correct");
+          });
+        }
+        document.getElementById("quizLiveScore").textContent = "Правильно: " + state.score;
+        var expBox = document.getElementById("explanationBox");
+        expBox.innerHTML = "Пояснение: " + (q.explanation || "");
+        expBox.classList.remove("hidden");
+        var nextBtn = document.getElementById("nextBtn");
+        nextBtn.textContent = state.index + 1 < state.questions.length ? "Следующий вопрос" : "Завершить тест";
+        nextBtn.classList.remove("hidden");
+      }
+      function showResults() {
+        var total = state.questions.length;
+        var pct = Math.round((state.score / total) * 100);
+        if (state.mode === "chapter" && state.chapterId) {
+          saveProgress(state.chapterId, state.score, total);
+        }
+        document.getElementById("resultScore").textContent = state.score + " / " + total + " (" + pct + "%)";
+        var msg = pct >= 85
+          ? "МашаАллах! Отличное знание жизнеописания сподвижников Пророка ﷺ."
+          : pct >= 70
+            ? "Хороший результат! Глава зачтена, но можно повторить имена и события по конспекту-шпаргалке."
+            : "Рекомендуем внимательно прочитать конспект-шпаргалку по этой главе и пройти тест повторно.";
+        document.getElementById("resultMessage").textContent = msg;
+        updateTopNav("result");
+        showView("resultView");
+      }
+      document.getElementById("backFromCheatBtn").addEventListener("click", function () { renderMenu(); showView("menuView"); });
+      document.getElementById("cheatToQuizBtn").addEventListener("click", function () {
+        if (state.chapterId) startChapterQuiz(state.chapterId);
+      });
+      document.getElementById("nextBtn").addEventListener("click", function () {
+        if (state.index + 1 < state.questions.length) { state.index++; renderQuestion(); }
+        else { showResults(); }
+      });
+      document.getElementById("resultBackBtn").addEventListener("click", function () { renderMenu(); showView("menuView"); });
+      document.getElementById("retryBtn").addEventListener("click", function () {
+        if (state.mode === "exam") startFinalExam();
+        else if (state.chapterId) startChapterQuiz(state.chapterId);
+      });
+      document.getElementById("startExamBtn").addEventListener("click", startFinalExam);
+      renderMenu();
+    })();
   </script>
 </body>
+
 </html>
