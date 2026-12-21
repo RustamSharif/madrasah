@@ -1,46 +1,273 @@
 ﻿<!DOCTYPE html>
 <html lang="ru">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Избранные суры и аяты Корана</title>
-  
+
   <link rel="stylesheet" href="../style.css?v=20261221" />
   <script src="../auth.js?v=20261127"></script>
   <style>
-    :root { --ar-size: 27px; }
-    .quran-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .font-btns { display: inline-flex; gap: 6px; }
-    .font-btn { padding: 7px 13px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); font-weight: 700; font-size: 14px; cursor: pointer; }
-    .reciter-panel { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .reciter-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .reciter-select { flex: 1; min-width: 190px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--item-bg); color: var(--text-main); font-size: 13.5px; font-weight: 600; outline: none; }
-    .audio-bar-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-    .audio-ctrl-btn { padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--primary); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
-    .audio-ctrl-btn.secondary { background: var(--item-bg); color: var(--text-main); }
-    .audio-ctrl-btn.active-loop { background: #2D6A4F; color: #fff; border-color: #1F523F; }
-    .tajweed-legend { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 10px 12px; margin-bottom: 14px; font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; }
-    .legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .tj-ghunna { color: #16793E; font-weight: 700; }
-    .tj-ikhfa { color: #B85214; font-weight: 700; }
-    .tj-qalqala { color: #15589C; font-weight: 700; }
-    .tj-madd { color: #8E1B4B; font-weight: 700; }
-    .ayah-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px 15px; margin-bottom: 14px; box-shadow: 0 3px 10px rgba(14, 22, 17, 0.12); transition: border-color 0.2s, background-color 0.2s; }
-    .ayah-card.playing-now { border: 2px solid #1F523F; background: #D7E6D9; }
-    .ayah-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(143, 166, 149, 0.45); font-size: 12.5px; font-weight: 700; color: var(--primary); gap: 8px; }
-    .ayah-play-btn { padding: 5px 11px; border-radius: 9px; border: 1px solid var(--border-color); background: var(--item-bg); color: var(--text-main); font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-    .ayah-play-btn.is-playing { background: #1F523F; color: #fff; border-color: #1F523F; }
-    .ayah-arabic { font-family: "Amiri", "Scheherazade New", "Traditional Arabic", serif; font-size: var(--ar-size); line-height: 2.05; direction: rtl; text-align: right; color: #111E16; margin-bottom: 12px; word-spacing: 3px; }
-    .ayah-num-badge { display: inline-block; font-size: 0.72em; color: var(--primary); margin: 0 4px; }
-    .word-grid { display: flex; flex-direction: row-reverse; flex-wrap: wrap; gap: 7px; padding-top: 10px; border-top: 1px dashed rgba(143, 166, 149, 0.6); }
-    .word-box { background: var(--item-bg); border: 1px solid rgba(143, 166, 149, 0.65); border-radius: 10px; padding: 6px 9px; text-align: center; min-width: 64px; }
-    .word-ar { font-family: "Amiri", "Scheherazade New", "Traditional Arabic", serif; font-size: calc(var(--ar-size) * 0.76); line-height: 1.5; direction: rtl; color: #111E16; display: block; }
-    .word-ru { font-size: 12px; line-height: 1.3; color: var(--text-muted); display: block; margin-top: 2px; }
-    .bismillah-box { text-align: center; font-family: "Amiri", "Scheherazade New", serif; font-size: 24px; color: var(--primary); padding: 10px; margin-bottom: 12px; background: var(--item-bg); border-radius: 12px; border: 1px solid var(--border-color); direction: rtl; }
-    .hidden { display: none !important; }
+    :root {
+      --ar-size: 27px;
+    }
+
+    .quran-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .font-btns {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .font-btn {
+      padding: 7px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .reciter-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reciter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .reciter-select {
+      flex: 1;
+      min-width: 190px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--item-bg);
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .audio-bar-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .audio-ctrl-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .audio-ctrl-btn.secondary {
+      background: var(--item-bg);
+      color: var(--text-main);
+    }
+
+    .audio-ctrl-btn.active-loop {
+      background: #2D6A4F;
+      color: #fff;
+      border-color: #1F523F;
+    }
+
+    .tajweed-legend {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      justify-content: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .tj-ghunna {
+      color: #16793E;
+      font-weight: 700;
+    }
+
+    .tj-ikhfa {
+      color: #B85214;
+      font-weight: 700;
+    }
+
+    .tj-qalqala {
+      color: #15589C;
+      font-weight: 700;
+    }
+
+    .tj-madd {
+      color: #8E1B4B;
+      font-weight: 700;
+    }
+
+    .ayah-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px 15px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 10px rgba(14, 22, 17, 0.12);
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .ayah-card.playing-now {
+      border: 2px solid #1F523F;
+      background: #D7E6D9;
+    }
+
+    .ayah-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(143, 166, 149, 0.45);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      gap: 8px;
+    }
+
+    .ayah-play-btn {
+      padding: 5px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--item-bg);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ayah-play-btn.is-playing {
+      background: #1F523F;
+      color: #fff;
+      border-color: #1F523F;
+    }
+
+    .ayah-arabic {
+      font-family: "Amiri", "Scheherazade New", "Traditional Arabic", serif;
+      font-size: var(--ar-size);
+      line-height: 2.05;
+      direction: rtl;
+      text-align: right;
+      color: #111E16;
+      margin-bottom: 12px;
+      word-spacing: 3px;
+    }
+
+    .ayah-num-badge {
+      display: inline-block;
+      font-size: 0.72em;
+      color: var(--primary);
+      margin: 0 4px;
+    }
+
+    .word-grid {
+      display: flex;
+      flex-direction: row-reverse;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(143, 166, 149, 0.6);
+    }
+
+    .word-box {
+      background: var(--item-bg);
+      border: 1px solid rgba(143, 166, 149, 0.65);
+      border-radius: 10px;
+      padding: 6px 9px;
+      text-align: center;
+      min-width: 64px;
+    }
+
+    .word-ar {
+      font-family: "Amiri", "Scheherazade New", "Traditional Arabic", serif;
+      font-size: calc(var(--ar-size) * 0.76);
+      line-height: 1.5;
+      direction: rtl;
+      color: #111E16;
+      display: block;
+    }
+
+    .word-ru {
+      font-size: 12px;
+      line-height: 1.3;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .bismillah-box {
+      text-align: center;
+      font-family: "Amiri", "Scheherazade New", serif;
+      font-size: 24px;
+      color: var(--primary);
+      padding: 10px;
+      margin-bottom: 12px;
+      background: var(--item-bg);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      direction: rtl;
+    }
+
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
+
 <body>
   <div class="container">
     <div class="top-nav">
@@ -60,12 +287,15 @@
       </div>
     </div>
 
-    <div id="menuView"><div id="sectionsList"></div></div>
+    <div id="menuView">
+      <div id="sectionsList"></div>
+    </div>
 
     <div id="readerView" class="hidden">
       <div class="quran-controls">
         <button class="back-btn" onclick="closeReader()">Назад к сурам</button>
-        <button class="btn btn-primary" style="width:auto;padding:8px 16px;" id="markReadBtn" onclick="toggleReadStatus()">Отметить прочитанным</button>
+        <button class="btn btn-primary" style="width:auto;padding:8px 16px;" id="markReadBtn"
+          onclick="toggleReadStatus()">Отметить прочитанным</button>
       </div>
 
       <!-- ПАНЕЛЬ ВЫБОРА ЧТЕЦА И АУДИО -->
@@ -109,7 +339,7 @@
 
   <script>
     window.QURAN_SECTIONS = [];
-    window.registerQuranSection = function(s) {
+    window.registerQuranSection = function (s) {
       if (!s || !s.id) return;
       const existing = window.QURAN_SECTIONS.find(item => item.id === s.id);
       if (existing && Array.isArray(s.ayahs)) {
@@ -159,7 +389,7 @@
 
     function changeReciter() {
       const val = getReciterFolder();
-      try { localStorage.setItem("madrasah_quran_reciter", val); } catch (e) {}
+      try { localStorage.setItem("madrasah_quran_reciter", val); } catch (e) { }
       if (playingIdx >= 0) {
         playAyahAt(playingIdx, isContinuousPlay);
       }
@@ -176,7 +406,19 @@
       const ayah = parseInt(ayahObj.num, 10) || 1;
       const sPad = String(surah).padStart(3, "0");
       const aPad = String(ayah).padStart(3, "0");
-      return "https://everyayah.com/data/" + getReciterFolder() + "/" + sPad + aPad + ".mp3";
+      const fileName = sPad + aPad + ".mp3";
+      if (getReciterFolder() === "Alafasy_128kbps") {
+        return "audio/" + fileName;
+      }
+      return "https://" + "everyayah.com" + "/data/" + getReciterFolder() + "/" + fileName;
+    }
+
+    function buildOnlineFallbackUrl(ayahObj) {
+      const surah = extractSurahNum(ayahObj.ref);
+      const ayah = parseInt(ayahObj.num, 10) || 1;
+      const sPad = String(surah).padStart(3, "0");
+      const aPad = String(ayah).padStart(3, "0");
+      return "https://" + "everyayah.com" + "/data/" + getReciterFolder() + "/" + sPad + aPad + ".mp3";
     }
 
     function updateAudioUI() {
@@ -211,6 +453,13 @@
       isContinuousPlay = Boolean(continuous);
       playingIdx = idx;
       quranAudio.src = buildAudioUrl(currentAyahList[idx]);
+      quranAudio.onerror = function () {
+        const fb = buildOnlineFallbackUrl(currentAyahList[idx]);
+        if (quranAudio.src !== fb) {
+          quranAudio.src = fb;
+          quranAudio.play().then(updateAudioUI).catch(() => { });
+        }
+      };
       quranAudio.play().then(() => {
         updateAudioUI();
         const cardEl = document.getElementById("ayah-card-" + idx);
@@ -229,7 +478,7 @@
         return;
       }
       if (playingIdx === idx && quranAudio.paused && quranAudio.src) {
-        quranAudio.play().then(updateAudioUI).catch(() => {});
+        quranAudio.play().then(updateAudioUI).catch(() => { });
         return;
       }
       playAyahAt(idx, false);
@@ -262,7 +511,7 @@
       updateAudioUI();
     }
 
-    quranAudio.addEventListener("ended", function() {
+    quranAudio.addEventListener("ended", function () {
       if (isLoopSingle && playingIdx >= 0) {
         playAyahAt(playingIdx, isContinuousPlay);
         return;
@@ -392,7 +641,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    document.addEventListener("DOMContentLoaded", function() {
+    document.addEventListener("DOMContentLoaded", function () {
       applyFontSize();
       const savedReciter = localStorage.getItem("madrasah_quran_reciter");
       const sel = document.getElementById("reciterSelect");
@@ -405,5 +654,5 @@
     });
   </script>
 </body>
-</html>
 
+</html>
