@@ -206,6 +206,19 @@
   </div>
   <script>
     window.ADAB_DATA = { cheatsheets: {}, questions: new Array() };
+    window.registerAdabChapter = function (num, title, cheatHtml, questionsArr) {
+      var chKey = "Глава " + num;
+      if (cheatHtml) {
+        window.ADAB_DATA.cheatsheets[chKey] = cheatHtml;
+      }
+      if (Array.isArray(questionsArr)) {
+        for (var i = 0; i < questionsArr.length; i++) {
+          var q = questionsArr[i];
+          q.chapter = chKey;
+          window.ADAB_DATA.questions.push(q);
+        }
+      }
+    };
   </script>
   <script src="adab_part1.js?v=20261204"></script>
   <script src="adab_part2.js?v=20261204"></script>
