@@ -644,9 +644,10 @@
         var studioFile = studioAudioFiles[h.id];
         var sources = new Array();
         if (studioFile) {
-          sources.push("archive.org" + encodeURIComponent(studioFile));
+          sources.push("https://archive.org" + encodeURIComponent(studioFile));
         }
         sources.push("audio/" + numStr + ".mp3");
+
         var srcIdx = 0;
         audio.src = sources[0];
         audio.onerror = function () {
