@@ -1,4 +1,4 @@
-const CACHE_NAME = "madrasah-cache-v20261221-20"; // Версия кэша, меняем при обновлении файлов библиотеки
+const CACHE_NAME = "madrasah-cache-v20261221-21"; // Версия кэша, меняем при обновлении файлов библиотеки
 
 const ASSETS_TO_CACHE = [
   "./",
