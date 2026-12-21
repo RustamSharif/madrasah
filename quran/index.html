@@ -449,10 +449,12 @@
       isContinuousPlay = Boolean(continuous);
       playingIdx = idx;
       quranAudio.src = buildAudioUrl(currentAyahList[idx]);
+      quranAudio.load();
       quranAudio.onerror = function () {
         const fb = buildOnlineFallbackUrl(currentAyahList[idx]);
         if (quranAudio.src !== fb) {
           quranAudio.src = fb;
+          quranAudio.load();
           quranAudio.play().then(updateAudioUI).catch(() => { });
         }
       };
