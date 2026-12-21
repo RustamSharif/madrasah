@@ -796,33 +796,42 @@
         var u = new SpeechSynthesisUtterance(h.arabic);
         u.lang = "ar-SA";
         u.rate = state.rate;
-        u.onend = function () { document.getElementById("ttsBtn").classList.remove("active"); };
+        u.onend = function () {
+          document.getElementById("ttsBtn").classList.remove("active");
+          document.querySelectorAll("#arabicBox .arab-word.speaking").forEach(function (el) {
+            el.classList.remove("speaking");
+          });
+        };
         u.onerror = function () {
           document.getElementById("ttsBtn").classList.remove("active");
+          document.querySelectorAll("#arabicBox .arab-word.speaking").forEach(function (el) {
+            el.classList.remove("speaking");
+          });
           if (hint) hint.textContent = "Синтез речи «Диктор» работает только на ПК. На телефоне используйте основного чтеца (▶).";
         };
         document.getElementById("ttsBtn").classList.add("active");
+        u.onboundary = function (event) {
+          if (event.name === "word") {
+            var charIdx = event.charIndex;
+            var wordSpans = document.querySelectorAll("#arabicBox .arab-word");
+            var acc = 0;
+            for (var i = 0; i < wordSpans.length; i++) {
+              var wLen = wordSpans[i].textContent.length + 1;
+              if (charIdx >= acc && charIdx < acc + wLen) {
+                wordSpans[i].classList.add("speaking");
+              } else {
+                wordSpans[i].classList.remove("speaking");
+              }
+              acc += wLen;
+            }
+          }
+        };
         window.speechSynthesis.speak(u);
       });
       audio.addEventListener("timeupdate", function () {
         document.getElementById("audioTime").textContent = formatTime(audio.currentTime) + " / " + formatTime(audio.duration);
         if (audio.duration > 0) {
-          var ratio = audio.currentTime / audio.duration;
-          document.getElementById("audioSeek").value = Math.round(ratio * 100);
-
-          var wordSpans = document.querySelectorAll("#arabicBox .arab-word");
-          if (wordSpans.length > 0) {
-            var activeIdx = Math.min(wordSpans.length - 1, Math.floor(ratio * wordSpans.length));
-            for (var i = 0; i < wordSpans.length; i++) {
-              if (i === activeIdx) {
-                if (!wordSpans[i].classList.contains("speaking")) {
-                  wordSpans[i].classList.add("speaking");
-                }
-              } else {
-                wordSpans[i].classList.remove("speaking");
-              }
-            }
-          }
+          document.getElementById("audioSeek").value = Math.round((audio.currentTime / audio.duration) * 100);
         }
       });
       audio.addEventListener("ended", function () {
