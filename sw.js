@@ -1,4 +1,4 @@
-const CACHE_NAME = "madrasah-cache-v20261220-31";
+const CACHE_NAME = "madrasah-cache-v20261220-33";
 
 const ASSETS_TO_CACHE = [
   "./",
@@ -96,7 +96,7 @@ self.addEventListener("activate", (event) => {
 // Перехват запросов: жёстко обходим дисковый кэш браузера (Яндекс, Chrome, Telegram) для основных файлов
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-    if (!event.request.url.startsWith("http")) return;
+  if (!event.request.url.startsWith("http")) return;
   const url = new URL(event.request.url);
   const isCoreFile =
     event.request.mode === "navigate" ||
@@ -104,7 +104,7 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith(".css") ||
     url.pathname.endsWith("auth.js");
 
-    let networkReq = event.request;
+  let networkReq = event.request;
   if (isCoreFile) {
     const bustUrl = new URL(event.request.url);
     bustUrl.searchParams.set("_nc", Date.now());

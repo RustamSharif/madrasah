@@ -1,11 +1,10 @@
 (function () {
-  var REGISTRATION_BOT = "madrasah_support_bot";
-  var TG_BASE = ["https:", "", "t.me"].join("/");
+  var SUPPORT_BOT = "madrasah_support_bot";
+  var TG_URL = "https://t.me/" + SUPPORT_BOT;
 
   var isSubfolder = /\/(adab|aqeedah|arabic|fiqh|fiqh_extra|nawawi|quran|sahaba|sira|tajweed|usul_fiqh)\//i.test(window.location.pathname);
   var swBaseUrl = isSubfolder ? "../sw.js" : "./sw.js";
 
-  // Автоматически читаем CACHE_NAME из sw.js и используем его как единую версию приложения
   function syncVersionWithServiceWorker() {
     fetch(swBaseUrl + "?t=" + Date.now(), { cache: "no-store" })
       .then(function (res) { return res.text(); })
@@ -15,7 +14,6 @@
 
         var currentVersion = match[1];
 
-        // 1. Обновляем версию style.css на открытой странице
         var links = document.querySelectorAll('link[rel="stylesheet"]');
         for (var i = 0; i < links.length; i++) {
           var href = links[i].getAttribute("href");
@@ -28,7 +26,6 @@
           }
         }
 
-        // 2. Если версия в sw.js изменилась — чистим кэш и перезагружаем страницу
         var savedVer = localStorage.getItem("madrasah_app_version");
         if (savedVer !== currentVersion) {
           localStorage.setItem("madrasah_app_version", currentVersion);
@@ -54,7 +51,7 @@
           }
         }
       })
-      .catch(function () {});
+      .catch(function () { });
   }
 
   syncVersionWithServiceWorker();
@@ -73,17 +70,28 @@
   function registerOfflineWorker() {
     if (isAndroidApp()) return;
     if ("serviceWorker" in navigator) {
-      var isSubfolder = /\/(adab|aqeedah|arabic|fiqh|fiqh_extra|nawawi|quran|sahaba|sira|tajweed|usul_fiqh)\//i.test(window.location.pathname);
-      var swPath = swBaseUrl;
-      navigator.serviceWorker.register(swPath).catch(function () {});
+      navigator.serviceWorker.register(swBaseUrl).catch(function () { });
     }
   }
 
-  function openBotLink(url) {
+  function openSupportTelegram() {
     if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === "function") {
-      window.Telegram.WebApp.openTelegramLink(url);
+      window.Telegram.WebApp.openTelegramLink(TG_URL);
     } else {
-      window.open(url, "_blank");
+      window.open(TG_URL, "_blank");
+    }
+  }
+
+  function fixLegalModalEmail() {
+    var mailLinks = document.querySelectorAll('a[href^="mailto:"]');
+    for (var i = 0; i < mailLinks.length; i++) {
+      mailLinks[i].href = TG_URL;
+      mailLinks[i].target = "_blank";
+      mailLinks[i].textContent = "@" + SUPPORT_BOT + " (Telegram)";
+      mailLinks[i].onclick = function (e) {
+        e.preventDefault();
+        openSupportTelegram();
+      };
     }
   }
 
@@ -98,7 +106,6 @@
         'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ' +
         '</div>';
     } else {
-      // На внутренних страницах курсов убираем дублирующую басмалу из шапки
       var headerNodes = document.querySelectorAll("header div, header p, .header div, .header p, .hero div, .hero p, .course-header div, .course-header p");
       for (var k = 0; k < headerNodes.length; k++) {
         var txt = headerNodes[k].textContent.trim();
@@ -108,7 +115,7 @@
       }
     }
 
-    // 2. Три одинаковые рабочие кнопки внизу главной страницы
+    // 2. Нижние кнопки: Правовая справка + одна кнопка технической поддержки в Telegram
     var supportBtn = document.getElementById("supportLinkBtn");
     if (!supportBtn) {
       var allLinks = document.querySelectorAll("a, button");
@@ -122,8 +129,6 @@
 
     if (supportBtn && supportBtn.parentNode && !document.getElementById("madrasahFooterActions")) {
       var parentBlock = supportBtn.parentNode;
-      var supportHref = TG_BASE + "/" + REGISTRATION_BOT;
-      var donateHref = TG_BASE + "/" + REGISTRATION_BOT + "?text=" + encodeURIComponent("Ассаляму алейкум! Хочу поддержать развитие проекта «Исламская библиотека знаний».");
 
       var legalBtn = null;
       var btns = document.querySelectorAll("a, button");
@@ -151,6 +156,7 @@
         legalClone.innerHTML = "ℹ️ Правовая справка и конфиденциальность";
         legalClone.addEventListener("click", function () {
           legalBtn.click();
+          setTimeout(fixLegalModalEmail, 50);
         });
         legalBtn.style.display = "none";
         container.appendChild(legalClone);
@@ -159,27 +165,20 @@
       var supBtn = document.createElement("button");
       supBtn.type = "button";
       supBtn.style.cssText = btnStyle;
-      supBtn.innerHTML = "💬 Написать в поддержку";
+      supBtn.innerHTML = "💬 Написать в поддержку (Telegram)";
       supBtn.addEventListener("click", function () {
-        openBotLink(supportHref);
+        openSupportTelegram();
       });
       container.appendChild(supBtn);
-
-      var donBtn = document.createElement("button");
-      donBtn.type = "button";
-      donBtn.style.cssText = btnStyle;
-      donBtn.innerHTML = "🤍 Поддержать проект";
-      donBtn.addEventListener("click", function () {
-        openBotLink(donateHref);
-      });
-      container.appendChild(donBtn);
 
       parentBlock.parentNode.insertBefore(container, parentBlock);
       parentBlock.style.display = "none";
     }
+
+    fixLegalModalEmail();
   }
 
-  window.protectCoursePage = function () {};
+  window.protectCoursePage = function () { };
 
   function initAppAccess() {
     registerOfflineWorker();
@@ -188,7 +187,7 @@
         if (typeof window.Telegram.WebApp.ready === "function") window.Telegram.WebApp.ready();
         if (typeof window.Telegram.WebApp.expand === "function") window.Telegram.WebApp.expand();
       }
-    } catch (e) {}
+    } catch (e) { }
 
     setupHeaderAndFooter();
   }
