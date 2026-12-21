@@ -5,226 +5,145 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Исламская библиотека знаний</title>
-  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
-  <link rel="stylesheet" href="style.css?v=20261221">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css?v=20261221" />
   <script src="auth.js?v=20261221"></script>
   <style>
     .id-bar {
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
-      gap: 8px;
       background: #E5ECE6;
       border: 1px solid #8FA695;
       border-radius: 14px;
-      padding: 9px 14px;
+      padding: 10px 14px;
       margin-bottom: 14px;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: #1A281F;
-      transition: background-color 0.15s ease, transform 0.1s ease;
     }
 
-    .id-bar:active {
-      background: #D7E5DC;
-      transform: scale(0.99);
-    }
-
-    .id-status {
-      color: #1F523F;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .main-hero {
-      background: linear-gradient(145deg, #1F523F 0%, #183E30 100%);
-      color: #F4F7F4;
-      border-radius: 18px;
-      padding: 22px 18px;
-      text-align: center;
-      margin-bottom: 18px;
-      border: 1px solid #48735E;
-      box-shadow: 0 6px 18px rgba(14, 22, 17, 0.25);
-    }
-
-    .main-hero h1 {
-      margin: 0 0 8px;
+    .bismillah-title {
       font-size: 22px;
       font-weight: 700;
-      color: #FFFFFF;
-    }
-
-    .main-hero p {
-      margin: 0;
-      font-size: 14px;
-      color: #D7E5DC;
+      color: #9E7B1C;
+      letter-spacing: 0.5px;
+      text-align: center;
+      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.8);
+      font-family: 'Traditional Arabic', 'Amiri', serif;
     }
 
     .courses-list {
       display: flex;
       flex-direction: column;
-      align-items: stretch;
-      gap: 12px;
-      width: 100%;
+      gap: 10px;
+      margin-bottom: 18px;
     }
 
-    .course-card {
-      display: flex !important;
-      flex-direction: row !important;
-      align-items: flex-start !important;
-      gap: 14px !important;
-      width: 100% !important;
-      background: #E5ECE6 !important;
-      border: 1px solid #8FA695 !important;
-      border-radius: 16px !important;
-      padding: 15px !important;
-      text-decoration: none !important;
-      color: #1A281F !important;
-      box-shadow: 0 4px 12px rgba(14, 22, 17, 0.14) !important;
-      transition: transform 0.12s ease;
+    .course-link-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-decoration: none;
+      color: var(--text-main);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      transition: transform 0.12s ease, border-color 0.15s ease;
     }
 
-    .course-card:active {
-      transform: scale(0.99);
+    .course-link-card:active {
+      transform: scale(0.985);
+      border-color: var(--primary);
     }
 
     .course-icon {
-      flex-shrink: 0;
-      width: 48px;
-      height: 48px;
-      border-radius: 13px;
-      background: #DCE5DD;
-      border: 1px solid #8FA695;
+      flex: 0 0 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--item-bg);
+      border: 1px solid var(--border-color);
+      font-size: 22px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
     }
 
-    .course-body {
+    .course-info {
       flex: 1;
       min-width: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
     }
 
-    .course-title {
-      font-size: 16.5px;
-      font-weight: 700;
-      color: #1A281F;
+    .course-info h2 {
       margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
       line-height: 1.3;
     }
 
-    .course-desc {
-      font-size: 13.5px;
-      color: #435749;
-      margin: 0 0 9px;
-      line-height: 1.4;
+    .course-info p {
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.35;
     }
 
-    .course-badge {
+    .course-meta {
       display: inline-block;
-      background: #1F523F;
-      color: #FFFFFF;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 11px;
-      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--item-bg);
+      border: 1px solid var(--border-color);
+      padding: 2px 9px;
+      border-radius: 8px;
     }
 
-    .footer-legal {
-      margin-top: 22px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .legal-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: rgba(229, 236, 230, 0.92);
-      color: #1A281F;
-      border: 1px solid #8FA695;
-      border-radius: 999px;
-      padding: 8px 18px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .support-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: #1F523F;
-      color: #F4F7F4;
-      border: 1px solid #48735E;
-      border-radius: 999px;
-      padding: 8px 18px;
-      font-size: 12.5px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(14, 22, 17, 0.16);
-    }
-
-    .legal-modal {
-      display: none;
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(14, 22, 17, 0.72);
-      z-index: 9999;
-      padding: 16px;
+      background: rgba(10, 18, 13, 0.72);
+      display: flex;
       align-items: center;
       justify-content: center;
+      padding: 16px;
+      z-index: 9999;
     }
 
-    .legal-modal.open {
-      display: flex;
+    .modal-backdrop.hidden {
+      display: none;
     }
 
-    .legal-box {
-      background: #E5ECE6;
-      color: #1A281F;
-      border: 1px solid #8FA695;
-      border-radius: 16px;
-      padding: 20px;
-      max-width: 560px;
+    .modal-card {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      max-width: 520px;
       width: 100%;
       max-height: 85vh;
       overflow-y: auto;
-      text-align: left;
-      font-size: 13.5px;
-      line-height: 1.5;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
-    .legal-box h3 {
-      margin: 0 0 10px;
+    .modal-card h3 {
+      margin: 0 0 12px;
+      color: var(--primary);
       font-size: 17px;
-      color: #1F523F;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
     }
 
-    .legal-box ul {
-      margin: 0 0 14px;
+    .modal-card ul {
       padding-left: 18px;
+      margin: 0 0 16px;
     }
 
-    .legal-box li {
-      margin-bottom: 8px;
-    }
-
-    .legal-email {
-      color: #1F523F;
-      font-weight: 700;
-      text-decoration: underline;
-      word-break: break-all;
+    .modal-card li {
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      line-height: 1.45;
     }
   </style>
 </head>
@@ -232,11 +151,10 @@
 <body>
   <div class="container">
     <div class="id-bar">
-      <span id="userIdDisplay">Ваш ID: определяется...</span>
-      <span id="accessStatusDisplay" class="id-status">Проверка доступа</span>
+      <div class="bismillah-title">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
     </div>
 
-    <div class="main-hero">
+    <div class="course-header">
       <h1>Исламская библиотека знаний</h1>
       <p>Учебные конспекты, аудиоматериалы и интерактивные тесты по классическим исламским наукам</p>
       <div class="stats-bar">
@@ -246,119 +164,115 @@
     </div>
 
     <div class="courses-list">
-      <a href="sira/index.html" class="course-card">
+      <a href="sira/index.html" class="course-link-card">
         <div class="course-icon">🕌</div>
-        <div class="course-body">
-          <div class="course-title">1. Сира Пророка ﷺ</div>
-          <div class="course-desc">Жизнеописание Посланника Аллаха ﷺ, мекканский и мединский периоды, сподвижники</div>
-          <span class="course-badge">7 модулей • 190 вопросов</span>
+        <div class="course-info">
+          <h2>1. Сира Пророка&nbsp;ﷺ</h2>
+          <p>Жизнеописание Посланника Аллаха&nbsp;ﷺ, мекканский и мединский периоды, сподвижники</p>
+          <span class="course-meta">7 модулей • 190 вопросов</span>
         </div>
       </a>
 
-      <a href="sahaba/index.html" class="course-card">
+      <a href="sahaba/index.html" class="course-link-card">
         <div class="course-icon">🌟</div>
-        <div class="course-body">
-          <div class="course-title">2. История сподвижников Пророка ﷺ</div>
-          <div class="course-desc">Праведные халифы, выдающиеся сподвижники, ансары и сподвижницы</div>
-          <span class="course-badge">10 глав • 150 вопросов</span>
+        <div class="course-info">
+          <h2>2. История сподвижников Пророка&nbsp;ﷺ</h2>
+          <p>Праведные халифы, выдающиеся сподвижники, ансары и сподвижницы</p>
+          <span class="course-meta">10 глав • 150 вопросов</span>
         </div>
       </a>
 
-      <a href="nawawi/index.html" class="course-card">
+      <a href="nawawi/index.html" class="course-link-card">
         <div class="course-icon">📜</div>
-        <div class="course-body">
-          <div class="course-title">3. 40 хадисов Ан-Науауи</div>
-          <div class="course-desc">Арабский текст, перевод, разъяснение смыслов и студийная озвучка</div>
-          <span class="course-badge">42 хадиса • Аудио</span>
+        <div class="course-info">
+          <h2>3. 40 хадисов Ан-Науауи</h2>
+          <p>Арабский текст, перевод, разъяснение смыслов и студийная озвучка</p>
+          <span class="course-meta">42 хадиса • Аудио</span>
         </div>
       </a>
 
-      <a href="fiqh/index.html" class="course-card">
+      <a href="fiqh/index.html" class="course-link-card">
         <div class="course-icon">⚖️</div>
-        <div class="course-body">
-          <div class="course-title">4. Фикх аль-Ибада</div>
-          <div class="course-desc">Очищение, намаз, закят, пост и хадж по Ханафитскому мазхабу</div>
-          <span class="course-badge">16 глав • 240 вопросов</span>
+        <div class="course-info">
+          <h2>4. Фикх аль-Ибада</h2>
+          <p>Очищение, намаз, закят, пост и хадж по Ханафитскому мазхабу</p>
+          <span class="course-meta">16 глав • 240 вопросов</span>
         </div>
       </a>
-
-      <a href="fiqh_extra/index.html" class="course-card">
+      <a href="fiqh_extra/index.html" class="course-link-card">
         <div class="course-icon">📋</div>
-        <div class="course-body">
-          <div class="course-title">5. Фикх. Дополнение: Семья и обряды</div>
-          <div class="course-desc">Сватовство и никах, имянаречение, акыка, обрезание, наследство и обряды джаназа</div>
-          <span class="course-badge">4 главы • 60 вопросов</span>
+        <div class="course-info">
+          <h2>5. Фикх. Дополнение: Семья и обряды</h2>
+          <p>Сватовство и никах, имянаречение, акыка, обрезание, наследство и обряды джаназа</p>
+          <span class="course-meta">4 главы • 60 вопросов</span>
         </div>
       </a>
 
-      <a href="usul_fiqh/index.html" class="course-card">
+      <a href="usul_fiqh/index.html" class="course-link-card">
         <div class="course-icon">🏛️</div>
-        <div class="course-body">
-          <div class="course-title">6. Усуль аль-Фикх и история законодательства</div>
-          <div class="course-desc">Шесть периодов становления фикха и методология Ханафитского мазхаба</div>
-          <span class="course-badge">10 глав • 150 вопросов</span>
+        <div class="course-info">
+          <h2>6. Усуль аль-Фикх и история законодательства</h2>
+          <p>Шесть периодов становления фикха и методология Ханафитского мазхаба</p>
+          <span class="course-meta">10 глав • 150 вопросов</span>
         </div>
       </a>
 
-      <a href="adab/index.html" class="course-card">
+      <a href="adab/index.html" class="course-link-card">
         <div class="course-icon">🌿</div>
-        <div class="course-body">
-          <div class="course-title">7. Адаб и Ахляк</div>
-          <div class="course-desc">Исламская этика, воспитание души, благонравие в семье, обществе и сети</div>
-          <span class="course-badge">14 глав • 210 вопросов</span>
+        <div class="course-info">
+          <h2>7. Адаб и Ахляк</h2>
+          <p>Исламская этика, воспитание души, благонравие в семье, обществе и сети</p>
+          <span class="course-meta">14 глав • 210 вопросов</span>
         </div>
       </a>
 
-      <a href="aqeedah/index.html" class="course-card">
+      <a href="aqeedah/index.html" class="course-link-card">
         <div class="course-icon">🧭</div>
-        <div class="course-body">
-          <div class="course-title">8. Исламское вероубеждение</div>
-          <div class="course-desc">Столпы имана, доказательства существования Аллаха, имена и атрибуты</div>
-          <span class="course-badge">14 глав • 210 вопросов</span>
+        <div class="course-info">
+          <h2>8. Исламское вероубеждение</h2>
+          <p>Столпы имана, доказательства существования Аллаха, имена и атрибуты</p>
+          <span class="course-meta">14 глав • 210 вопросов</span>
         </div>
       </a>
 
-      <a href="quran/index.html" class="course-card">
+      <a href="quran/index.html" class="course-link-card">
         <div class="course-icon">🕋</div>
-        <div class="course-body">
-          <div class="course-title">9. Избранные суры и аяты Корана</div>
-          <div class="course-desc">Арабский текст с разметкой таджвида, пословным переводом и аудиочтением</div>
-          <span class="course-badge">8 разделов • Аудио и разбор</span>
+        <div class="course-info">
+          <h2>9. Избранные суры и аяты Корана</h2>
+          <p>Арабский текст с разметкой таджвида, пословным переводом и аудиочтением</p>
+          <span class="course-meta">8 разделов • Аудио и разбор</span>
         </div>
       </a>
 
-      <a href="tajweed/index.html" class="course-card">
+      <a href="tajweed/index.html" class="course-link-card">
         <div class="course-icon">📖</div>
-        <div class="course-body">
-          <div class="course-title">10. Таджвид</div>
-          <div class="course-desc">Правила чтения Священного Корана, махрадж, свойства букв и удлинения</div>
-          <span class="course-badge">10 глав • 150 вопросов</span>
+        <div class="course-info">
+          <h2>10. Таджвид</h2>
+          <p>Правила чтения Священного Корана, махрадж, свойства букв и удлинения</p>
+          <span class="course-meta">10 глав • 150 вопросов</span>
         </div>
       </a>
 
-      <a href="arabic/index.html" class="course-card">
+      <a href="arabic/index.html" class="course-link-card">
         <div class="course-icon">🔤</div>
-        <div class="course-body">
-          <div class="course-title">11. Арабский язык</div>
-          <div class="course-desc">Основы морфологии (сарф), грамматики (нахв) и коранической лексики</div>
-          <span class="course-badge">10 уроков • 150 вопросов</span>
+        <div class="course-info">
+          <h2>11. Арабский язык</h2>
+          <p>Основы морфологии (сарф), грамматики (нахв) и коранической лексики</p>
+          <span class="course-meta">10 уроков • 150 вопросов</span>
         </div>
       </a>
     </div>
 
-    <div class="footer-legal">
-      <button type="button" class="legal-btn" onclick="document.getElementById('legalModal').classList.add('open')">
-        ℹ️ Правовая справка и конфиденциальность
-      </button>
-      <a id="supportLinkBtn" href="https://t.me/madrasah_support_bot" target="_blank" rel="noopener"
-        class="support-btn">
-        💬 Написать в поддержку
-      </a>
+    <div style="display:flex; flex-direction:column; gap:9px; margin-top:16px; margin-bottom:14px;">
+      <button type="button" id="openLegalBtn" class="btn btn-primary" style="width:100%; padding:12px 16px;">ℹ️ Правовая
+        справка и конфиденциальность</button>
+      <a href="https://t.me" id="supportLinkBtn" target="_blank" class="btn btn-primary"
+        style="width:100%; padding:12px 16px; text-align:center;">💬 Написать в поддержку (Telegram)</a>
     </div>
   </div>
 
-  <div id="legalModal" class="legal-modal" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="legal-box">
+  <div id="legalModal" class="modal-backdrop hidden">
+    <div class="modal-card">
       <h3>Правовая справка и конфиденциальность</h3>
       <ul>
         <li><strong>Учебный характер материалов:</strong> все конспекты, аудиозаписи и тесты носят исключительно
@@ -370,30 +284,35 @@
         <li><strong>Защита данных (152-ФЗ):</strong> приложение не собирает и не хранит на сторонних серверах фамилии,
           номера телефонов или адреса пользователей. Прогресс сохраняется локально в памяти вашего устройства.</li>
         <li><strong>Дополнительный канал связи:</strong> по официальным вопросам и предложениям вы также можете написать
-          в поддержку <a href="mailto:abugaisha@gmail.com" class="legal-email">abugaisha@gmail.com</a>.</li>
+          в поддержку <a href="https://t.me" target="_blank"
+            style="color:var(--primary); font-weight:700;">@madrasah_support_bot (Telegram)</a>.</li>
       </ul>
-      <button type="button" class="btn btn-primary"
-        onclick="document.getElementById('legalModal').classList.remove('open')">Закрыть</button>
+      <button type="button" id="closeLegalBtn" class="btn btn-primary" style="width:100%;">Закрыть</button>
     </div>
   </div>
 
   <script>
-    const SUPPORT_USERNAME = "madrasah_support_bot";
+    (function () {
+      var modal = document.getElementById("legalModal");
+      var openBtn = document.getElementById("openLegalBtn");
+      var closeBtn = document.getElementById("closeLegalBtn");
 
-    document.addEventListener("DOMContentLoaded", function () {
-      const supportBtn = document.getElementById("supportLinkBtn");
-      if (supportBtn && SUPPORT_USERNAME) {
-        const cleanUser = SUPPORT_USERNAME.replace(/^@/, "");
-        const tgUrl = "https://t.me/" + cleanUser;
-        supportBtn.href = tgUrl;
-        supportBtn.addEventListener("click", function (e) {
-          if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === "function") {
-            e.preventDefault();
-            window.Telegram.WebApp.openTelegramLink(tgUrl);
-          }
+      if (openBtn && modal) {
+        openBtn.addEventListener("click", function () {
+          modal.classList.remove("hidden");
         });
       }
-    });
+      if (closeBtn && modal) {
+        closeBtn.addEventListener("click", function () {
+          modal.classList.add("hidden");
+        });
+      }
+      if (modal) {
+        modal.addEventListener("click", function (e) {
+          if (e.target === modal) modal.classList.add("hidden");
+        });
+      }
+    })();
   </script>
 </body>
 
