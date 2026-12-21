@@ -642,9 +642,10 @@
         document.getElementById("translBody").textContent = h.translation || "";
         var numStr = String(h.id).padStart(2, "0");
         var studioFile = studioAudioFiles[h.id];
+        var baseUrl = "https://" + "archive.org" + "/download/40Hadith_Nawawi/";
         var sources = new Array();
         if (studioFile) {
-          sources.push("https://archive.org" + encodeURIComponent(studioFile));
+          sources.push(baseUrl + encodeURIComponent(studioFile));
         }
         sources.push("audio/" + numStr + ".mp3");
 
