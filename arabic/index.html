@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -13,7 +14,9 @@
     }
   </script>
   <style>
-    [dir="rtl"], [lang="ar"], .ar {
+    [dir="rtl"],
+    [lang="ar"],
+    .ar {
       font-family: "Traditional Arabic", "Scheherazade New", "Amiri", "Geeza Pro", "Arabic Typesetting", Tahoma, serif;
       font-size: 1.38em;
       line-height: 1.85;
@@ -217,7 +220,8 @@
       color: #F4F7F4;
     }
 
-    .btn-test:disabled, .btn-cheat:disabled {
+    .btn-test:disabled,
+    .btn-cheat:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
@@ -250,10 +254,17 @@
       padding: 13px;
     }
 
-    .view { display: none; }
-    .view.active { display: block; }
+    .view {
+      display: none;
+    }
 
-    .sheet-card, .quiz-card, .result-card {
+    .view.active {
+      display: block;
+    }
+
+    .sheet-card,
+    .quiz-card,
+    .result-card {
       background: #E5ECE6;
       border: 1px solid #8FA695;
       border-radius: 16px;
@@ -276,15 +287,26 @@
       line-height: 1.65;
     }
 
-    .sheet-body h3, .sheet-body h4 {
+    .sheet-body h3,
+    .sheet-body h4 {
       color: #1F523F;
       margin: 16px 0 8px;
       font-size: 16.5px;
     }
 
-    .sheet-body p { margin: 0 0 10px; }
-    .sheet-body ul, .sheet-body ol { padding-left: 20px; margin: 0 0 12px; }
-    .sheet-body li { margin-bottom: 6px; }
+    .sheet-body p {
+      margin: 0 0 10px;
+    }
+
+    .sheet-body ul,
+    .sheet-body ol {
+      padding-left: 20px;
+      margin: 0 0 12px;
+    }
+
+    .sheet-body li {
+      margin-bottom: 6px;
+    }
 
     .sheet-body table {
       width: 100%;
@@ -297,7 +319,8 @@
       border-radius: 8px;
     }
 
-    .sheet-body th, .sheet-body td {
+    .sheet-body th,
+    .sheet-body td {
       border: 1px solid #9BB0A0;
       padding: 8px 10px;
       text-align: left;
@@ -381,7 +404,9 @@
       color: #421814 !important;
     }
 
-    .option-btn:disabled { cursor: default; }
+    .option-btn:disabled {
+      cursor: default;
+    }
 
     .explanation-box {
       margin-top: 14px;
@@ -394,7 +419,9 @@
       display: none;
     }
 
-    .explanation-box.show { display: block; }
+    .explanation-box.show {
+      display: block;
+    }
 
     .quiz-controls {
       margin-top: 16px;
@@ -402,12 +429,31 @@
       gap: 10px;
     }
 
-    .result-card { text-align: center; padding: 26px 20px; }
-    .result-emoji { font-size: 46px; margin-bottom: 10px; }
-    .result-score { font-size: 30px; font-weight: 800; color: #1F523F; margin: 8px 0; }
-    .result-msg { font-size: 15px; color: #435749; margin-bottom: 20px; }
+    .result-card {
+      text-align: center;
+      padding: 26px 20px;
+    }
+
+    .result-emoji {
+      font-size: 46px;
+      margin-bottom: 10px;
+    }
+
+    .result-score {
+      font-size: 30px;
+      font-weight: 800;
+      color: #1F523F;
+      margin: 8px 0;
+    }
+
+    .result-msg {
+      font-size: 15px;
+      color: #435749;
+      margin-bottom: 20px;
+    }
   </style>
 </head>
+
 <body>
   <div class="container">
     <!-- VIEW 1: CHAPTERS MENU -->
@@ -430,9 +476,10 @@
 
       <div id="chapters-container" class="chapters-list"></div>
 
-      <div class="exam-card">
+      <div class="exam-card" style="text-align: center;">
         <h3>🎓 Итоговый зачёт по курсу (40 вопросов)</h3>
-        <p>Случайная выборка из всех 10 уроков курса: грамматика, глаголы прошедшего и настоящего времени, породы и словарь Корана.</p>
+        <p>Случайная выборка из всех 10 уроков курса: грамматика, глаголы прошедшего и настоящего времени, породы и
+          словарь Корана.</p>
         <button id="btn-start-exam" class="btn btn-exam" onclick="startFinalExam()">🎓 Начать итоговый зачёт</button>
       </div>
     </div>
@@ -441,14 +488,16 @@
     <div id="view-sheet" class="view">
       <div class="top-nav">
         <button class="btn-back" onclick="showMenu()">Назад</button>
-        <button class="btn btn-test" style="padding: 8px 14px; font-size: 13.5px;" onclick="startQuizFromSheet()">📝 Тест</button>
+        <button class="btn btn-test" style="padding: 8px 14px; font-size: 13.5px;" onclick="startQuizFromSheet()">📝
+          Тест</button>
       </div>
       <div class="sheet-card">
         <h2 id="sheet-title">Конспект урока</h2>
         <div id="sheet-content" class="sheet-body"></div>
         <div class="sheet-footer">
           <button class="btn btn-cheat" style="flex:1;" onclick="showMenu()">Назад</button>
-          <button class="btn btn-test" style="flex:2;" onclick="startQuizFromSheet()">📝 Пройти тест (15 вопросов)</button>
+          <button class="btn btn-test" style="flex:2;" onclick="startQuizFromSheet()">📝 Пройти тест (15
+            вопросов)</button>
         </div>
       </div>
     </div>
@@ -471,7 +520,8 @@
         <div id="quiz-options" class="options-list"></div>
         <div id="quiz-explanation" class="explanation-box"></div>
         <div class="quiz-controls">
-          <button id="btn-next-q" class="btn btn-test" style="width:100%; display:none;" onclick="nextQuestion()">Следующий вопрос</button>
+          <button id="btn-next-q" class="btn btn-test" style="width:100%; display:none;"
+            onclick="nextQuestion()">Следующий вопрос</button>
         </div>
       </div>
     </div>
@@ -544,7 +594,7 @@
       };
     }
 
-    window.registerArabicChapter = function(a, b, c, d) {
+    window.registerArabicChapter = function (a, b, c, d) {
       let chId = null;
       let title = "";
       let sheet = "";
@@ -920,7 +970,7 @@
       }
     }
 
-    document.addEventListener("DOMContentLoaded", function() {
+    document.addEventListener("DOMContentLoaded", function () {
       const uid = typeof getCurrentUserId === "function" ? getCurrentUserId() : (new URLSearchParams(window.location.search).get("uid") || "");
       if (uid && uid !== "guest") {
         document.getElementById("back-to-catalog").href = "../index.html?uid=" + encodeURIComponent(uid);
@@ -929,4 +979,5 @@
     });
   </script>
 </body>
+
 </html>
