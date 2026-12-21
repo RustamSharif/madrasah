@@ -5,9 +5,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Избранные суры и аяты Корана</title>
-
-  <link rel="stylesheet" href="../style.css?v=20261221" />
-  <script src="../auth.js?v=20261127"></script>
+  <link rel="stylesheet" href="../style.css?v=20261222" />
+  <script src="../auth.js?v=20261222"></script>
   <style>
     :root {
       --ar-size: 27px;
@@ -298,15 +297,14 @@
           onclick="toggleReadStatus()">Отметить прочитанным</button>
       </div>
 
-      <!-- ПАНЕЛЬ ВЫБОРА ЧТЕЦА И АУДИО -->
       <div class="reciter-panel">
         <div class="reciter-row">
           <span style="font-size:13px;font-weight:700;color:var(--primary);">🎧 Чтец:</span>
           <select id="reciterSelect" class="reciter-select" onchange="changeReciter()">
-            <option value="Alafasy_128kbps">Мишари Рашид аль-Афаси</option>
-            <option value="Husary_128kbps">Махмуд Халиль аль-Хусари (муаллим-таджвид)</option>
-            <option value="Abdurrahmaan_As-Sudais_192kbps">Абдуррахман ас-Судайс</option>
-            <option value="Abdul_Basit_Murattal_192kbps">Абдуль-Басит Абдус-Самад</option>
+            <option value="Alafasy_128kbps">Мишари Рашид аль-Афаси (офлайн)</option>
+            <option value="Husary_128kbps">Махмуд Халиль аль-Хусари (онлайн)</option>
+            <option value="Abdurrahmaan_As-Sudais_192kbps">Абдуррахман ас-Судайс (онлайн)</option>
+            <option value="Abdul_Basit_Murattal_192kbps">Абдуль-Басит Абдус-Самад (онлайн)</option>
           </select>
         </div>
         <div class="audio-bar-btns">
@@ -358,7 +356,6 @@
   <script src="quran_part4a1.js?v=2"></script>
   <script src="quran_part4a2.js?v=2"></script>
   <script src="quran_part4b.js?v=2"></script>
-
   <script>
     const SECTION_META = [
       { id: "baqara_152", title: "1. Сура «Аль-Бакара» (аяты 152–157)", sub: "Терпение при испытаниях и слова возвращения к Аллаху", bismillah: false },
@@ -376,7 +373,6 @@
     let currentAyahList = [];
     let currentArSize = Number(localStorage.getItem("madrasah_quran_font") || "27");
 
-    // Аудио-плеер
     const quranAudio = new Audio();
     let playingIdx = -1;
     let isContinuousPlay = false;
@@ -623,7 +619,6 @@
         btn.style.opacity = "1";
       }
     }
-
     function toggleReadStatus() {
       if (!currentSectionId) return;
       const readMap = getReadMap();
@@ -632,7 +627,6 @@
       localStorage.setItem(READ_KEY, JSON.stringify(readMap));
       updateMarkBtn();
     }
-
     function closeReader() {
       stopAudio();
       document.getElementById("readerView").classList.add("hidden");
@@ -640,13 +634,11 @@
       renderMenu();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-
-    document.addEventListener("DOMContentLoaded", function () {
+    window.addEventListener("load", function () {
       applyFontSize();
       const savedReciter = localStorage.getItem("madrasah_quran_reciter");
       const sel = document.getElementById("reciterSelect");
       if (savedReciter && sel) sel.value = savedReciter;
-
       const uid = new URLSearchParams(window.location.search).get("uid");
       if (uid) document.getElementById("backLink").href = "../index.html?uid=" + encodeURIComponent(uid);
       if (typeof protectCoursePage === "function") protectCoursePage("quran");
