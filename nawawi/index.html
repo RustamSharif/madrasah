@@ -384,6 +384,9 @@
           <button type="button" class="audio-mini-btn" id="ttsBtn">🗣 Диктор</button>
           <button type="button" class="audio-mini-btn" id="stopBtn">⏹</button>
         </div>
+        <div id="audioHint" style="margin-top:8px; font-size:11.5px; color:var(--text-muted); line-height:1.35;">
+          Основной чтец (▶) загружает аудио из интернета. Кнопка «Диктор» использует синтез речи (работает на ПК).
+        </div>
       </div>
 
       <div class="hide-box">
@@ -434,18 +437,63 @@
   <script>
     (function () {
       var STORAGE_KEY = "madrasah_nawawi_progress_v1";
-      var allHadiths = [].concat(
-        window.HADITHS_CH1 || [],
-        window.HADITHS_CH2 || [],
-        window.HADITHS_CH3 || [],
-        window.HADITHS_CH4 || []
+      var allHadiths = new Array().concat(
+        window.HADITHS_CH1 || new Array(),
+        window.HADITHS_CH2 || new Array(),
+        window.HADITHS_CH3 || new Array(),
+        window.HADITHS_CH4 || new Array()
       );
 
+      var studioAudioFiles = {
+        1: "01. Hadith 1 - Niyyah (Intention) - الأعمال بالنيات - Al-Bukhari #1 - Muslim #1907.mp3",
+        2: "02. Hadith 2 - Islam, Eeman & Ihsan - مراتب الدين_ الإسلام والإيمان والإحسان - Muslim #1.mp3",
+        3: "03. Hadith 3 - Islam Is Built On Five - أركانُ الإسلام - Al-Bukhari #8 - Muslim #16.mp3",
+        4: "04. Hadith 4 - Al-Qadar (The Decree) - مراحل خلق الإنسان, وتقديرُ رزقهِ وأجلهِ وعملهِ - Al-Bukhari #3208 - Muslim #2643.mp3",
+        5: "05. Hadith 5 - Bid'ah (Innovation) - إنكارُ البدع المذمومة - Al-Bukhari #2697 - Muslim #1718_17-18.mp3",
+        6: "06. Hadith 6 - Halal, Haram, Allah's Hima, Heart & Doubtful Matters - الابتعادُ عن الشبهات - Al-Bukhari #52 - Muslim #1599.mp3",
+        7: "07. Hadith 7 - Sincere Advice - النصيحةُ عمادُ الدين - Muslim #55.mp3",
+        8: "08. Hadith 8 - Jihad, Blood & Property of A Muslim - حُرمَة دم المسلم ومالهِ - Al-Bukhari #25 - Muslim #22.mp3",
+        9: "09. Hadith 9 - The Forbidden & The Commanded - النهيُ عن كثرة السُّؤالِ والتنطع - Al-Bukhari #7288 - Muslim #1337.mp3",
+        10: "10. Hadith 10 - The Accepted Du'a (Invocation), Pure Food, Drink & Clothes - الحلال سببٌ لإجابة الدُّعاء - Muslim #1015.mp3",
+        11: "11. Hadith 11 - Leave Doubt - مِنَ الوَرَع توقِّي الشُّبَه - At-Tirmidhi #2518 - An-Nasaa'i #5711.mp3",
+        12: "12. Hadith 12 - What Does Not Concern One - تَركُ ما لا يَعني - At-Tirmidhi #2318 - Ibn Majah #3976.mp3",
+        13: "13. Hadith 13 - Loving For Muslims What One Loves For Oneself - حُبُّك الخير للمُسلمين - Al-Bukhari #13 - Muslim #71.mp3",
+        14: "14. Hadith 14 - The Blood Of A Muslim - حرمة دم المُسلم .. ومتى تهدر - Al-Bukhari #6878 - Muslim #1676.mp3",
+        15: "15. Hadith 15 - Speech, Right Of Neighbor & Guest - التكلم بالخير, وإكرام الجار والضيف - Al-Bukhari #6018 - Muslim #47.mp3",
+        16: "16. Hadith 16 - Do Not Become Angry - النهيُ عن الغضب - Al-Bukhari #6116.mp3",
+        17: "17. Hadith 17 - Halal Mercy Slaughter - الأمر بالإحسانِ, والرِّفقُ بالحيَوان - Muslim #1995.mp3",
+        18: "18. Hadith 18 - Taqwa, Immediate Taubah (Repentance) After Sin & Good Manners - حُسْنُ الخُلُق - At-Tirmidhi #2102.mp3",
+        19: "19. Hadith 19 - The Pen Has Been Lifted & The Ink Has Dried - نصيحةٌ نبويةٌ - At-Tirmidhi #2516, Ahmad #2763.mp3",
+        20: "20. Hadith 20 - Having Shame & Modesty Is From Eeman - الحياءُ من الإيمان - Al-Bukhari #6120.mp3",
+        21: "21. Hadith 21 - Being Firm Upon Islam - الاستقامة لُبُّ الإسلام - Muslim #38.mp3",
+        22: "22. Hadith 22 - Minimum Requirement To Enter Jannah - دخولُ الجنّة بفعلِ المأموراتِ وتركِ المنهّيات - Muslim #16.mp3",
+        23: "23. Hadith 23 - Purity Is Half Of Eeman - مِن جوامع الخير - Muslim #223.mp3",
+        24: "24. Hadith 24 - Allah's Grace & Favour, Forbidden Injustices For Himself - آلاءُ الله تعالى وفضلُه على عباده - Muslim #2577.mp3",
+        25: "25. Hadith 25 - Dhikr (Remembrance Of Allah) & The Wealthy vs The Poor - التنافسُ في الخير, وفضلُ الذِّكر - Muslim #1006.mp3",
+        26: "26. Hadith 26 - Sadaqah - كثرة طُرق الخير, وتعدُّد أنواع الصَّدقات - Al-Bukhari #2989 - Muslim #1009 .mp3",
+        27: "27. Hadith 27 - Birr & Ithm - تعريفُ البِرِّ والإثم - Muslim #2553 - Ahmad #18006 - Ad-Darimi #2575 - Ibn Abi Shaybah #753.mp3",
+        28: "28. Hadith 28 - Upon The Sunnah of The Salaf - السَّمعُ والطّاعة والالتزام بالسُّنَة - Abu Dawud #4607 - At-Tirmidhi #2676.mp3",
+        29: "29. Hadith 29 - Salvation - طريقُ النّجاة - At-Tirmidhi #2616 - Ahmad #22063.mp3",
+        30: "30. Hadith 30 - Upholding The Limits Of The Sharee'ah - الالتزامُ بحدود الشّرع - Ad-Daraqutni #184 - At-Tabarani #589.mp3",
+        31: "31. Hadith 31 - Az-Zuhd - الزُّهدُ في الدُّنيا, وثمرتُه - Ibn Majah #1402 - Al-Bayhaqi in Ash-Shu'b Al-Eeman #10043.mp3",
+        32: "32. Hadith 32 - La Dharar Wala Dhiraar (No Causing Harm Nor Returning Harm) - Ibn Majah 2340 - Daraqutni 288 - Muwatta 2177.mp3",
+        33: "33. Hadith 33 - Claimants & Counter-Claimants - مِن أسُسِ القضاء في الإسلام - Al-Bayhaqi #21200 - Ibn Abi 'Asim #40.mp3",
+        34: "34. Hadith 34 - Changing Munkar With The Hand, The Tongue Or With The Heart - تغييرُ المنكَر, ومَراتبه - Muslim #49.mp3",
+        35: "35. Hadith 35 - Brotherhood - أُخُوَّةُ الإسلام , وحقوقُ المسلِ - Muslim #2564.mp3",
+        36: "36. Hadith 36 - Easing & Screening A Muslim & Virtues Of Knowledge - قضاء حوائج المسلمين, وفضل طلب العلم - Muslim #2699.mp3",
+        37: "37. Hadith 37 - Recording Of Hasanat & Sayyiat - عظيم لطف الله تعالى بعباده, وفضله عليهم - Al-Bukhari #6491 - Muslim #131.mp3",
+        38: "38. Hadith 38 - The Friend Of Allah & Only Tawwasul - محبَّة الله تعالى لأوليائِه, وبَيانُ طريقِ الولاية - Al-Bukhari #6502.mp3",
+        39: "39. Hadith 39 - Mistakes, Forgetfulness & Coercion - رفع الحرج في الإسلام - Ibn Majah #2036 - Al-Bayhaqi #11454.mp3",
+        40: "40. Hadith 40 - Be In The Dunya (World) As A Stranger - اغتنام الأوقات قبل الوفاة - Al-Bukhari #6416.mp3",
+        41: "41. Hadith 41 - Believer If One's Desire Is In Accordance With The Sharee'ah - اتباع النبي ﷺ - Al-Hujjah Of Al-Maqdisi 2-393.mp3",
+        42: "42. Hadith 42 - O Son Of Adam If Your Sins Reached The Clouds - مغفرة الله - At-Tirmidhi #3540 - At-Tabarani, Al-Awsat #4305.mp3"
+      };
+
       var GROUPS = [
-        { idx: 0, title: "Глава 1 (1–10)", sub: "Изучено: ", start: 1, end: 10 },
-        { idx: 1, title: "Глава 2 (11–20)", sub: "Изучено: ", start: 11, end: 20 },
-        { idx: 2, title: "Глава 3 (21–30)", sub: "Изучено: ", start: 21, end: 30 },
-        { idx: 3, title: "Глава 4 (31–42)", sub: "Изучено: ", start: 31, end: 42 }
+        { idx: 0, title: "Глава 1 (1–10)", start: 1, end: 10 },
+        { idx: 1, title: "Глава 2 (11–20)", start: 11, end: 20 },
+        { idx: 2, title: "Глава 3 (21–30)", start: 21, end: 30 },
+        { idx: 3, title: "Глава 4 (31–42)", start: 31, end: 42 }
       ];
 
       var state = {
@@ -458,7 +506,15 @@
       };
 
       var audio = new Audio();
-      var audioTimer = null;
+
+      var audioCard = document.querySelector(".audio-card");
+      if (audioCard && !document.getElementById("audioHint")) {
+        var hintDiv = document.createElement("div");
+        hintDiv.id = "audioHint";
+        hintDiv.style.cssText = "margin-top:8px; font-size:11.5px; color:var(--text-muted); line-height:1.35;";
+        hintDiv.textContent = "Основной чтец (▶) загружает аудио из интернета. Кнопка «Диктор» использует синтез речи (работает только на ПК).";
+        audioCard.appendChild(hintDiv);
+      }
 
       function getProgress() {
         try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
@@ -549,23 +605,19 @@
           list.appendChild(btn);
         });
       }
-
       function renderArabicWords(text) {
         var box = document.getElementById("arabicBox");
         box.style.fontSize = state.fontSize + "px";
         box.innerHTML = "";
         var words = String(text || "").split(/\s+/);
-
         words.forEach(function (w, idx) {
           var span = document.createElement("span");
           span.className = "arab-word";
           span.textContent = w;
-
           var shouldMask = false;
           if (state.maskPercent === 100) shouldMask = true;
           else if (state.maskPercent === 60) shouldMask = (idx % 5 !== 0 && idx % 5 !== 2);
           else if (state.maskPercent === 30) shouldMask = (idx % 3 === 1);
-
           if (shouldMask) span.classList.add("masked");
           span.addEventListener("click", function () {
             span.classList.toggle("masked");
@@ -574,37 +626,43 @@
           box.appendChild(document.createTextNode(" "));
         });
       }
-
       function renderHadith() {
         stopAudioAndTts();
         var h = allHadiths.find(function (x) { return x.id === state.currentId; }) || allHadiths[0];
         if (!h) return;
-
         document.getElementById("hadithTitle").textContent = h.title;
         document.getElementById("hadithSource").textContent = h.source || "";
-
         var hState = getHadithState(h.id);
         document.querySelectorAll(".status-choice").forEach(function (btn) {
           btn.classList.toggle("active", btn.getAttribute("data-st") === hState.status);
         });
-
         document.getElementById("readCountBtn").textContent = "+1 Прочитал вслух (" + hState.reads + ")";
         renderArabicWords(h.arabic);
         document.getElementById("transBody").textContent = h.transcription || "";
         document.getElementById("translBody").textContent = h.translation || "";
-
         var numStr = String(h.id).padStart(2, "0");
-        audio.src = "audio/" + numStr + ".mp3";
+        var studioFile = studioAudioFiles[h.id];
+        var sources = new Array();
+        if (studioFile) {
+          sources.push("archive.org" + encodeURIComponent(studioFile));
+        }
+        sources.push("audio/" + numStr + ".mp3");
+        var srcIdx = 0;
+        audio.src = sources[0];
+        audio.onerror = function () {
+          srcIdx++;
+          if (srcIdx < sources.length) {
+            audio.src = sources[srcIdx];
+          }
+        };
         audio.playbackRate = state.rate;
         audio.loop = state.loop;
         document.getElementById("audioTime").textContent = "0:00 / 0:00";
         document.getElementById("audioSeek").value = 0;
-
         var curIdx = allHadiths.findIndex(function (x) { return x.id === h.id; });
         document.getElementById("prevHadithBtn").disabled = curIdx <= 0;
         document.getElementById("nextHadithBtn").disabled = curIdx >= allHadiths.length - 1;
       }
-
       document.getElementById("fontDecBtn").addEventListener("click", function () {
         state.fontSize = Math.max(18, state.fontSize - 2);
         document.getElementById("arabicBox").style.fontSize = state.fontSize + "px";
@@ -613,7 +671,6 @@
         state.fontSize = Math.min(36, state.fontSize + 2);
         document.getElementById("arabicBox").style.fontSize = state.fontSize + "px";
       });
-
       document.querySelectorAll(".status-choice").forEach(function (btn) {
         btn.addEventListener("click", function () {
           setHadithState(state.currentId, { status: btn.getAttribute("data-st") });
@@ -622,7 +679,6 @@
           renderHadith();
         });
       });
-
       document.querySelectorAll(".hide-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
           state.maskPercent = parseInt(btn.getAttribute("data-mask"), 10);
@@ -681,11 +737,12 @@
         }
       });
       document.getElementById("playPauseBtn").addEventListener("click", function () {
+        var hint = document.getElementById("audioHint");
         if (audio.paused) {
           audio.play().then(function () {
             document.getElementById("playPauseBtn").textContent = "⏸";
           }).catch(function () {
-            document.getElementById("ttsBtn").click();
+            if (hint) hint.textContent = "Не удалось загрузить аудиочтеца. Проверьте подключение к интернету.";
           });
         } else {
           audio.pause();
@@ -707,11 +764,20 @@
         });
       });
       document.getElementById("ttsBtn").addEventListener("click", function () {
-        if (!("speechSynthesis" in window)) return;
+        var hint = document.getElementById("audioHint");
+        if (!("speechSynthesis" in window)) {
+          if (hint) hint.textContent = "Синтез речи «Диктор» работает только на ПК. На телефоне используйте основного чтеца (▶).";
+          return;
+        }
         if (window.speechSynthesis.speaking) {
           window.speechSynthesis.cancel();
           document.getElementById("ttsBtn").classList.remove("active");
           return;
+        }
+        var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : new Array();
+        var hasArabicVoice = voices.some(function (v) { return v.lang && v.lang.toLowerCase().indexOf("ar") === 0; });
+        if (voices.length > 0 && !hasArabicVoice && hint) {
+          hint.textContent = "На этом устройстве нет арабского голоса для «Диктора» (работает только на ПК). Нажмите ▶ для чтеца.";
         }
         var h = allHadiths.find(function (x) { return x.id === state.currentId; });
         if (!h) return;
@@ -719,6 +785,10 @@
         u.lang = "ar-SA";
         u.rate = state.rate;
         u.onend = function () { document.getElementById("ttsBtn").classList.remove("active"); };
+        u.onerror = function () {
+          document.getElementById("ttsBtn").classList.remove("active");
+          if (hint) hint.textContent = "Синтез речи «Диктор» работает только на ПК. На телефоне используйте основного чтеца (▶).";
+        };
         document.getElementById("ttsBtn").classList.add("active");
         window.speechSynthesis.speak(u);
       });
