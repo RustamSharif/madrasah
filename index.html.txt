@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Исламская библиотека знаний</title>
+  <link rel="stylesheet" href="style.css?v=20261222" />
+  <script src="auth.js?v=20261222"></script>
+  <style>
+    .id-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #E5ECE6;
+      border: 1px solid #8FA695;
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+    }
+
+    .bismillah-title {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #8A6508 0%, #C99A2E 45%, #7E5A04 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.9));
+      letter-spacing: 0.6px;
+      line-height: 1.45;
+      text-align: center;
+      font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', serif;
+    }
+
+    .courses-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .course-link-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-decoration: none;
+      color: var(--text-main);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .course-link-card:active {
+      transform: scale(0.985);
+      border-color: var(--primary);
+    }
+
+    .course-icon {
+      flex: 0 0 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--item-bg);
+      border: 1px solid var(--border-color);
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .course-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .course-info h2 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.3;
+    }
+
+    .course-info p {
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .course-meta {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--item-bg);
+      border: 1px solid var(--border-color);
+      padding: 2px 9px;
+      border-radius: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 18, 13, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-card h3 {
+      margin: 0 0 12px;
+      color: var(--primary);
+      font-size: 17px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    .modal-card ul {
+      padding-left: 18px;
+      margin: 0 0 16px;
+    }
+
+    .modal-card li {
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="id-bar" id="fatihaBanner"
+      style="cursor:pointer; flex-direction:column; gap:4px; transition:transform 0.12s;">
+      <div class="bismillah-title">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <div id="fatihaHint" style="font-size:11.5px; font-weight:700; color:var(--primary);">▶ Нажмите, чтобы прослушать
+        суру «Аль-Фатиха»</div>
+    </div>
+    <audio id="fatihaPlayer" preload="auto"></audio>
+
+
+    <div class="course-header">
+      <h1>Исламская библиотека знаний</h1>
+      <p>Учебные конспекты, аудиоматериалы и интерактивные тесты по классическим исламским наукам</p>
+      <div class="stats-bar">
+        <span class="stat-pill">11 разделов</span>
+        <span class="stat-pill">Более 1 500 вопросов</span>
+      </div>
+    </div>
+
+    <div class="courses-list">
+      <a href="sira/index.html" class="course-link-card">
+        <div class="course-icon">🕌</div>
+        <div class="course-info">
+          <h2>1. Сира Пророка&nbsp;ﷺ</h2>
+          <p>Жизнеописание Посланника Аллаха&nbsp;ﷺ, мекканский и мединский периоды, сподвижники</p>
+          <span class="course-meta">7 модулей • 190 вопросов</span>
+        </div>
+      </a>
+
+      <a href="sahaba/index.html" class="course-link-card">
+        <div class="course-icon">🌟</div>
+        <div class="course-info">
+          <h2>2. История сподвижников Пророка&nbsp;ﷺ</h2>
+          <p>Праведные халифы, выдающиеся сподвижники, ансары и сподвижницы</p>
+          <span class="course-meta">10 глав • 150 вопросов</span>
+        </div>
+      </a>
+
+      <a href="nawawi/index.html" class="course-link-card">
+        <div class="course-icon">📜</div>
+        <div class="course-info">
+          <h2>3. 40 хадисов Ан-Науауи</h2>
+          <p>Арабский текст, перевод, разъяснение смыслов и студийная озвучка</p>
+          <span class="course-meta">42 хадиса • Аудио</span>
+        </div>
+      </a>
+
+      <a href="fiqh/index.html" class="course-link-card">
+        <div class="course-icon">⚖️</div>
+        <div class="course-info">
+          <h2>4. Фикх аль-Ибада</h2>
+          <p>Очищение, намаз, закят, пост и хадж по Ханафитскому мазхабу</p>
+          <span class="course-meta">16 глав • 240 вопросов</span>
+        </div>
+      </a>
+      <a href="fiqh_extra/index.html" class="course-link-card">
+        <div class="course-icon">📋</div>
+        <div class="course-info">
+          <h2>5. Фикх. Дополнение: Семья и обряды</h2>
+          <p>Сватовство и никах, имянаречение, акыка, обрезание, наследство и обряды джаназа</p>
+          <span class="course-meta">4 главы • 60 вопросов</span>
+        </div>
+      </a>
+
+      <a href="usul_fiqh/index.html" class="course-link-card">
+        <div class="course-icon">🏛️</div>
+        <div class="course-info">
+          <h2>6. Усуль аль-Фикх и история законодательства</h2>
+          <p>Шесть периодов становления фикха и методология Ханафитского мазхаба</p>
+          <span class="course-meta">10 глав • 150 вопросов</span>
+        </div>
+      </a>
+
+      <a href="adab/index.html" class="course-link-card">
+        <div class="course-icon">🌿</div>
+        <div class="course-info">
+          <h2>7. Адаб и Ахляк</h2>
+          <p>Исламская этика, воспитание души, благонравие в семье, обществе и сети</p>
+          <span class="course-meta">14 глав • 210 вопросов</span>
+        </div>
+      </a>
+
+      <a href="aqeedah/index.html" class="course-link-card">
+        <div class="course-icon">🧭</div>
+        <div class="course-info">
+          <h2>8. Исламское вероубеждение</h2>
+          <p>Столпы имана, доказательства существования Аллаха, имена и атрибуты</p>
+          <span class="course-meta">14 глав • 210 вопросов</span>
+        </div>
+      </a>
+
+      <a href="quran/index.html" class="course-link-card">
+        <div class="course-icon">🕋</div>
+        <div class="course-info">
+          <h2>9. Избранные суры и аяты Корана</h2>
+          <p>Арабский текст с разметкой таджвида, пословным переводом и аудиочтением</p>
+          <span class="course-meta">8 разделов • Аудио и разбор</span>
+        </div>
+      </a>
+
+      <a href="tajweed/index.html" class="course-link-card">
+        <div class="course-icon">📖</div>
+        <div class="course-info">
+          <h2>10. Таджвид</h2>
+          <p>Правила чтения Священного Корана, махрадж, свойства букв и удлинения</p>
+          <span class="course-meta">10 глав • 150 вопросов</span>
+        </div>
+      </a>
+
+      <a href="arabic/index.html" class="course-link-card">
+        <div class="course-icon">🔤</div>
+        <div class="course-info">
+          <h2>11. Арабский язык</h2>
+          <p>Основы морфологии (сарф), грамматики (нахв) и коранической лексики</p>
+          <span class="course-meta">10 уроков • 150 вопросов</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="card"
+      style="margin-top:18px; padding:16px; font-size:12.5px; line-height:1.45; color:var(--text-muted);">
+      <div style="font-weight:800; font-size:14px; color:var(--primary); margin-bottom:8px;">ℹ️ Правовая справка и
+        конфиденциальность</div>
+      <ul style="padding-left:18px; margin:0 0 12px;">
+        <li style="margin-bottom:6px;"><strong>Учебный характер материалов:</strong> все конспекты, аудиозаписи и тесты
+          носят исключительно образовательный, просветительский и культурно-исторический характер, основаны на
+          классических исламских источниках и <strong>не являются призывом к противоправным или экстремистским действиям
+            на территории РФ</strong>.</li>
+        <li style="margin-bottom:6px;"><strong>Справочный статус:</strong> материалы предназначены для самопроверки
+          знаний и не являются индивидуальными религиозно-правовыми заключениями (фетвами).</li>
+        <li style="margin-bottom:6px;"><strong>Защита данных (152-ФЗ):</strong> приложение не собирает и не хранит на
+          сторонних серверах фамилии, номера телефонов или адреса пользователей. Прогресс сохраняется локально в памяти
+          вашего устройства.</li>
+      </ul>
+      <a href="https://t.me" target="_blank" class="btn btn-primary"
+        style="width:100%; padding:11px 16px; text-align:center; display:block; box-sizing:border-box;">💬 Написать в
+        поддержку (@madrasah_support_bot)</a>
+    </div>
+  </div>
+
+  <div id="legalModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Правовая справка и конфиденциальность</h3>
+      <ul>
+        <li><strong>Учебный характер материалов:</strong> все конспекты, аудиозаписи и тесты носят исключительно
+          образовательный, просветительский и культурно-исторический характер, основаны на классических исламских
+          источниках и <strong>не являются призывом к противоправным или экстремистским действиям на территории
+            РФ</strong>.</li>
+        <li><strong>Справочный статус:</strong> материалы предназначены для самопроверки знаний и не являются
+          индивидуальными религиозно-правовыми заключениями (фетвами).</li>
+        <li><strong>Защита данных (152-ФЗ):</strong> приложение не собирает и не хранит на сторонних серверах фамилии,
+          номера телефонов или адреса пользователей. Прогресс сохраняется локально в памяти вашего устройства.</li>
+        <li><strong>Дополнительный канал связи:</strong> по официальным вопросам и предложениям вы также можете написать
+          в поддержку <a href="https://t.me" target="_blank"
+            style="color:var(--primary); font-weight:700;">@madrasah_support_bot (Telegram)</a>.</li>
+      </ul>
+      <button type="button" id="closeLegalBtn" class="btn btn-primary" style="width:100%;">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var modal = document.getElementById("legalModal");
+      var openBtn = document.getElementById("openLegalBtn");
+      var closeBtn = document.getElementById("closeLegalBtn");
+
+      if (openBtn && modal) {
+        openBtn.addEventListener("click", function () {
+          modal.classList.remove("hidden");
+        });
+      }
+      if (closeBtn && modal) {
+        closeBtn.addEventListener("click", function () {
+          modal.classList.add("hidden");
+        });
+      }
+      if (modal) {
+        modal.addEventListener("click", function (e) {
+          if (e.target === modal) modal.classList.add("hidden");
+        });
+      }
+
+      var fatihaBanner = document.getElementById("fatihaBanner");
+      var fatihaHint = document.getElementById("fatihaHint");
+      var fatihaPlayer = document.getElementById("fatihaPlayer");
+      var fatihaAyahs = [
+        "quran/audio/001001.mp3",
+        "quran/audio/001002.mp3",
+        "quran/audio/001003.mp3",
+        "quran/audio/001004.mp3",
+        "quran/audio/001005.mp3",
+        "quran/audio/001006.mp3",
+        "quran/audio/001007.mp3"
+      ];
+      var fatihaIdx = 0;
+      var fatihaPlaying = false;
+
+      function playFatihaStep(i) {
+        if (i >= fatihaAyahs.length) {
+          fatihaPlaying = false;
+          fatihaIdx = 0;
+          if (fatihaHint) fatihaHint.textContent = "▶ Нажмите, чтобы прослушать суру «Аль-Фатиха»";
+          return;
+        }
+        fatihaIdx = i;
+        fatihaPlayer.src = fatihaAyahs[i];
+        fatihaPlayer.load();
+        fatihaPlayer.play().then(function () {
+          fatihaPlaying = true;
+          if (fatihaHint) fatihaHint.textContent = "⏸ Сура «Аль-Фатиха» • Аят " + (i + 1) + " из 7 (нажмите для паузы)";
+        }).catch(function () { });
+      }
+
+      if (fatihaBanner && fatihaPlayer) {
+        fatihaBanner.addEventListener("click", function () {
+          if (fatihaPlaying && !fatihaPlayer.paused) {
+            fatihaPlayer.pause();
+            fatihaPlaying = false;
+            if (fatihaHint) fatihaHint.textContent = "▶ Продолжить суру «Аль-Фатиха» (аят " + (fatihaIdx + 1) + " из 7)";
+          } else if (fatihaPlayer.src && fatihaPlayer.paused && fatihaIdx > 0) {
+            fatihaPlayer.play();
+            fatihaPlaying = true;
+            if (fatihaHint) fatihaHint.textContent = "⏸ Сура «Аль-Фатиха» • Аят " + (fatihaIdx + 1) + " из 7 (нажмите для паузы)";
+          } else {
+            playFatihaStep(0);
+          }
+        });
+
+        fatihaPlayer.addEventListener("ended", function () {
+          playFatihaStep(fatihaIdx + 1);
+        });
+      }
+
+      window.addEventListener("load", function () {
+        if (window.location.hostname.indexOf("github.io") !== -1) {
+          var tgScript = document.createElement("script");
+          tgScript.src = "https://" + "telegram.org" + "/js/telegram-web-app.js";
+          tgScript.async = true;
+          document.body.appendChild(tgScript);
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>
